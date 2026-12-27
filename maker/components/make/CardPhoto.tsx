@@ -113,7 +113,14 @@ export function CardPhoto({ source, count = 1 }: { source: Source; count?: numbe
     <div className="space-y-3">
       {Array.from({ length: visible }, (_, index) => {
         const photo = source.photos[index], suffix = visible === 1 ? "" : ` ${index + 1}`;
-        return <div key={index} className="border-b border-rule pb-3 last:border-0 last:pb-0">
+        return <div key={index} className="border-b border-rule pb-3 last:border-0 last:pb-0" data-slot={index}
+          onDrop={event => {
+            event.stopPropagation();
+            event.preventDefault();
+            const files = event.dataTransfer.files;
+            if (files.length === 1) void source.replace(index, files[0]);
+            else source.setProblem("Drop one photo here. Drop several on the card preview.");
+          }}>
           <div className="flex flex-wrap items-center gap-3">
             {photo && <PhotoPreview photo={photo} />}
             <PhotoButton onFile={file => void source.replace(index, file)} accept={ACCEPT} quiet>

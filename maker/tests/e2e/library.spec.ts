@@ -27,6 +27,7 @@ test("choose a collage before capture, reorder, change layout and export offline
   await page.goto("/");
   await page.getByText(/See \d+ more designs/).click();
   await page.getByRole("link", { name: "Make Year in colour" }).click();
+  await expect(page.getByText("Choose a saved handwriting or make one below.")).toBeVisible();
   await page.getByLabel("Choose a photo", { exact: true }).locator("visible=true").first().setInputFiles("public/example.jpg");
   const editor = page.locator(".card-editor");
   const design = (name: string) => editor.getByRole("radio", { name, exact: true });
@@ -48,6 +49,17 @@ test("choose a collage before capture, reorder, change layout and export offline
   })));
   await editor.getByLabel("Choose photos", { exact: true }).setInputFiles(photos);
   await expect(save).toBeEnabled();
+  const third = editor.locator('[data-slot="2"]');
+  const firstImage = () => editor.locator('[data-slot="0"] canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const before = await firstImage();
+  const transfer = await page.evaluateHandle(bytes => {
+    const files = new DataTransfer();
+    files.items.add(new File([new Uint8Array(bytes)], "replacement.png", { type: "image/png" }));
+    return files;
+  }, [...photos[1].buffer]);
+  await third.dispatchEvent("drop", { dataTransfer: transfer });
+  await expect.poll(() => third.locator("canvas").evaluate((c: HTMLCanvasElement) => c.getContext("2d")!.getImageData(1, 1, 1, 1).data[1])).toBe(128);
+  expect(await firstImage()).toBe(before);
   await editor.getByLabel("Photo 1 horizontal crop").press("End");
   await editor.getByRole("button", { name: "Move photo 1 later" }).click();
   await expect(editor.getByLabel("Photo 2 horizontal crop")).toHaveValue("100");
@@ -65,6 +77,9 @@ test("choose a collage before capture, reorder, change layout and export offline
   await expect(editor.locator("#card-message")).toHaveValue("Tea at six?");
   expect(await editor.evaluate(e => e.scrollWidth - e.clientWidth)).toBe(0);
   await editor.getByRole("button", { name: "Remove photo 3" }).click();
+  await expect(save).toBeDisabled();
+  await editor.locator('[data-slot="4"]').dispatchEvent("drop", { dataTransfer: transfer });
+  await expect.poll(() => editor.locator('[data-slot="4"] canvas').evaluate((c: HTMLCanvasElement) => c.getContext("2d")!.getImageData(1, 1, 1, 1).data[1])).toBe(128);
   await expect(save).toBeDisabled();
   await editor.getByLabel("Choose photo 3", { exact: true }).setInputFiles(photos[2]);
   await expect(save).toBeEnabled();

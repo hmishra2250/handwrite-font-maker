@@ -35,6 +35,7 @@ export function CardComposer({ initialDesign, onClose, backRequest }: Props) {
   const { project, text } = useStudio(s => s.work!), saved = useStudio(s => s.saved);
   const font = hand.use(), ready = readyForCard(font, project.id);
   const dialog = useRef<HTMLDialogElement>(null), confirm = useRef<HTMLDialogElement>(null);
+  const lastSave = useRef(-Infinity);
   const field = useRef<HTMLTextAreaElement>(null), back = useRef(backRequest);
   const [design, setDesign] = useState(() => initialDesign ?? firstDesign(project.id));
   const [shape, setShape] = useState<Shape>("post"), [words, setWords] = useState("");
@@ -181,7 +182,11 @@ export function CardComposer({ initialDesign, onClose, backRequest }: Props) {
             Add “Made with {NAME}” to this image
           </label>}
           <div className="flex flex-wrap items-center gap-3">
-            <button className="button" disabled={!file || working} onClick={e => e.detail < 2 && void send(false)}>Save image</button>
+            <button className="button" disabled={!file || working} onClick={e => {
+              if (e.detail > 1 && e.timeStamp - lastSave.current < 500) return;
+              lastSave.current = e.timeStamp;
+              void send(false);
+            }}>Save image</button>
             {canShare(file) && <button className="button button-quiet" disabled={working} onClick={() => void send(true)}>Share</button>}
             {PRINT && <button className="link px-2" disabled={!printable || working} onClick={() => { if (isCurrent()) window.print(); }}>Print</button>}
           </div>

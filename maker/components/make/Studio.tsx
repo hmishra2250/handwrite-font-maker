@@ -151,10 +151,11 @@ export function Studio() {
   useEffect(() => void scrollTo(0, 0), [screen]);
   useEffect(() => {
     // Some people tap everything twice. When the first tap has made its own button go away, the second must not hit what took its place.
-    let first: MouseEvent | undefined;
+    let first: MouseEvent | undefined, scroll = 0;
     const tap = (e: MouseEvent) => {
-      if (first && !(first.target as Node).isConnected && e.timeStamp - first.timeStamp < 500 && Math.hypot(e.clientX - first.clientX, e.clientY - first.clientY) < 24) return void (e.preventDefault(), e.stopPropagation());
-      first = e;
+      const top = (e.target as Element).closest?.(".card-editor")?.scrollTop ?? window.scrollY;
+      if (first && top === scroll && !(first.target as Node).isConnected && e.timeStamp - first.timeStamp < 500 && Math.hypot(e.clientX - first.clientX, e.clientY - first.clientY) < 24) return void (e.preventDefault(), e.stopPropagation());
+      first = e; scroll = top;
     };
     window.addEventListener("click", tap, true);
     return () => window.removeEventListener("click", tap, true);
