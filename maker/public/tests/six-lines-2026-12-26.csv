@@ -1,0 +1,61 @@
+photo,person,pen,paper,characters,right,wrong,wrong_without_warning,questions_asked,wrong_characters
+1,7,ball,ruled,80,78,2,0,3,q K
+2,14,ball,plain,80,80,0,0,0,
+3,1,ball,plain,80,80,0,0,4,
+4,8,ball,plain,80,80,0,0,2,
+5,15,ball,ruled,80,80,0,0,1,
+6,2,ball,ruled,80,80,0,0,1,
+7,9,ball,ruled,80,80,0,0,0,
+8,16,ball,plain,80,79,1,0,2,j
+9,3,ball,plain,80,80,0,0,1,
+10,10,ball,plain,80,80,0,0,0,
+11,17,ball,grid,80,80,0,0,2,
+12,4,ball,grid,80,80,0,0,0,
+13,11,ball,ruled,80,80,0,0,0,
+14,18,ball,grid,80,80,0,0,0,
+15,5,ball,plain,80,79,1,0,7,Y
+16,4,felt,plain,80,80,0,0,1,
+17,11,felt,plain,80,80,0,0,0,
+18,18,felt,ruled,80,80,0,0,2,
+19,5,felt,ruled,80,79,1,0,8,Y
+20,12,felt,grid,80,72,8,2,8,c J U V 1 2 ! ?
+21,19,felt,plain,80,80,0,0,1,
+22,6,felt,plain,80,80,0,0,0,
+23,13,felt,ruled,80,80,0,0,0,
+24,20,felt,ruled,80,79,1,0,22,G
+25,7,felt,ruled,80,80,0,0,1,
+26,14,felt,dots,80,80,0,0,0,
+27,1,felt,plain,80,80,0,0,4,
+28,8,felt,plain,80,80,0,0,1,
+29,15,felt,dots,80,79,1,1,1,J
+30,2,felt,plain,80,80,0,0,0,
+31,13,marker,plain,80,80,0,0,0,
+32,20,marker,plain,80,80,0,0,7,
+33,7,marker,plain,80,80,0,0,3,
+34,14,marker,ruled,80,80,0,0,2,
+35,1,marker,ruled,80,80,0,0,11,
+36,8,marker,dots,80,80,0,0,1,
+37,15,marker,plain,80,79,1,1,1,J
+38,2,marker,ruled,80,76,4,2,3,p s g A
+39,9,marker,dots,80,78,2,1,10,3 '
+40,16,marker,plain,80,78,2,1,13,w j
+41,3,marker,plain,80,80,0,0,0,
+42,10,marker,plain,80,80,0,0,0,
+43,17,marker,dots,80,80,0,0,2,
+44,4,marker,plain,80,79,1,1,2,l
+45,11,marker,plain,80,80,0,0,2,
+46,10,pencil,plain,80,80,0,0,1,
+47,17,pencil,dots,80,80,0,0,0,
+48,4,pencil,ruled,80,80,0,0,0,
+49,11,pencil,plain,80,80,0,0,3,
+50,18,pencil,ruled,80,9,71,4,71,"t q u c b w n f x j m p s v a z d A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 0 1 2 3 4 5 6 7 8 9 . , ! ? ' "" - ( ) & @ # % + = / : ;"
+51,5,pencil,ruled,80,80,0,0,12,
+52,12,pencil,ruled,80,80,0,0,0,
+53,19,pencil,plain,80,80,0,0,0,
+54,6,pencil,ruled,80,79,1,1,2,n
+55,13,pencil,ruled,80,80,0,0,0,
+56,20,pencil,plain,80,80,0,0,9,
+57,7,pencil,plain,80,79,1,0,3,:
+58,14,pencil,ruled,80,71,9,5,11,m A D E I 7 . - ;
+59,1,pencil,ruled,80,79,1,0,5,w
+60,8,pencil,ruled,80,80,0,0,0,

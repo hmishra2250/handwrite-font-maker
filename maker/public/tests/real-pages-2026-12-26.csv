@@ -1,0 +1,26 @@
+page,collection,writing,characters,right,wrong,not_found,wrong_without_warning,wrong_characters,characters_not_found
+w0010-LND-1,CSAFE Handwriting Database,mostly separate,64,61,0,3,0,,' Y X
+w0020-LND-1,CSAFE Handwriting Database,joined up,65,54,8,3,2,F h j k p q v z,I J U
+w0030-LND-1,CSAFE Handwriting Database,mostly separate,64,62,2,0,2,i w,
+w0040-LND-1,CSAFE Handwriting Database,mostly separate,65,65,0,0,0,,
+w0070-LND-1,CSAFE Handwriting Database,mostly separate,65,65,0,0,0,,
+w0080-LND-1,CSAFE Handwriting Database,joined up,64,63,1,0,1,j,
+w0090-LND-1,CSAFE Handwriting Database,mostly separate,65,63,1,1,1,3,5
+w0130-LND-1,CSAFE Handwriting Database,joined up,65,43,17,5,1,B H L P Q T b c d h i m n q v w z,I U ' Y X
+w0150-LND-1,CSAFE Handwriting Database,mostly separate,65,65,0,0,0,,
+in-person/014,Ink and Identity,not sorted,43,42,1,0,1,C,
+in-person/042,Ink and Identity,not sorted,43,37,5,1,5,( C I L k,.
+in-person/070,Ink and Identity,not sorted,43,32,2,9,1,I k,"L , C E S - 2 5 6"
+in-person/098,Ink and Identity,not sorted,43,42,0,1,0,,","
+in-person/126,Ink and Identity,not sorted,43,41,1,1,1,I,","
+in-person/154,Ink and Identity,not sorted,43,36,5,2,1,- 2 5 L S,"F ,"
+in-person/182,Ink and Identity,not sorted,43,35,1,7,0,%,", E S - 2 5 6"
+in-person/210,Ink and Identity,not sorted,43,42,0,1,0,,","
+in-person/238,Ink and Identity,not sorted,43,39,0,4,0,,", 9 7 %"
+in-person/266,Ink and Identity,not sorted,43,42,1,0,1,L,
+in-person/294,Ink and Identity,not sorted,43,43,0,0,0,,
+web-form/022,Ink and Identity,not sorted,43,37,6,0,2,- 2 6 7 E S,
+web-form/050,Ink and Identity,not sorted,43,43,0,0,0,,
+web-form/078,Ink and Identity,not sorted,43,34,3,6,0,C f y,b . M L x -
+web-form/106,Ink and Identity,not sorted,43,42,1,0,1,5,
+web-form/134,Ink and Identity,not sorted,43,41,1,1,0,x,","

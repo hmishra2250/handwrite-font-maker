@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter reader training</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --plane: #f9f9f9; --surface-1: #ffffff; --ring: rgba(11,11,11,.1);
+    --text-primary: #191919; --text-secondary: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2;
+    --series-train: #257de0; --series-eval: #f47230;
+    --ink: 25,25,25; --around: 194,194,194;
+    --critical: #dc3c3d;
+  }
+  @media (prefers-color-scheme: dark) {
+    .viz-root {
+      color-scheme: dark;
+      --plane: #0b0b0b; --surface-1: #191919; --ring: rgba(255,255,255,.1);
+      --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --axis: #474747;
+      --series-train: #338ced; --series-eval: #e76624;
+      --ink: 239,239,239; --around: 92,92,92;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--plane); color: var(--text-primary); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; padding: 28px 24px 64px; }
+  h1 { font-size: 24px; line-height: 1.2; margin: 0 0 4px; font-weight: 650; }
+  h2 { font-size: 16px; margin: 0; font-weight: 600; }
+  h3 { font-size: 14px; margin: 0; font-weight: 600; }
+  p { margin: 0; }
+  .soft { color: var(--text-secondary); }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 18px 0; }
+  .pick { font: inherit; font-size: 14px; color: var(--text-primary); background: transparent; border: 1px solid var(--axis); border-radius: 6px; padding: 5px 11px; min-width: 36px; cursor: pointer; }
+  .pick:hover { background: var(--surface-1); }
+  .pick[aria-pressed="true"] { background: var(--text-primary); color: var(--plane); border-color: var(--text-primary); }
+  :focus-visible { outline: 2px solid var(--series-train); outline-offset: 2px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .card { background: var(--surface-1); border: 1px solid var(--ring); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+  .value { font-size: 30px; line-height: 1.15; font-weight: 600; margin: 2px 0; }
+  .small { font-size: 13px; }
+  .charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .wide { grid-column: 1 / -1; }
+  @media (max-width: 900px) { .charts { grid-template-columns: minmax(0, 1fr); } }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; align-items: baseline; margin-bottom: 6px; }
+  .key { display: inline-flex; align-items: center; gap: 6px; margin-left: 14px; font-size: 13px; color: var(--text-secondary); }
+  .key i { width: 16px; height: 2px; border-radius: 1px; background: currentColor; display: inline-block; }
+  .key:first-child { margin-left: 0; }
+  .plot { position: relative; }
+  .plot svg { display: block; width: 100%; overflow: visible; }
+  .plot text { font-size: 12px; fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .plot .end { fill: var(--text-primary); font-weight: 600; }
+  .tip { position: absolute; top: 0; pointer-events: none; background: var(--surface-1); border: 1px solid var(--axis); border-radius: 6px; padding: 7px 10px; font-size: 13px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  .tip b { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .tip div { display: flex; align-items: center; gap: 7px; }
+  .tip i { width: 12px; height: 2px; border-radius: 1px; }
+  .sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 760px) { .sides { grid-template-columns: minmax(0, 1fr); } }
+  .group { margin-top: 16px; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 10px 6px; margin-top: 8px; }
+  .shot { margin: 0; text-align: center; min-width: 0; }
+  .shot canvas { width: 100%; max-width: 62px; aspect-ratio: 1; display: block; margin: 0 auto 3px; border: 1px solid var(--grid); border-radius: 4px; }
+  .shot b { display: block; font-size: 16px; line-height: 1.2; font-weight: 600; }
+  .shot span { display: block; font-size: 11.5px; line-height: 1.25; color: var(--text-secondary); }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; }
+  table { border-collapse: collapse; font-size: 13px; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 5px 14px 5px 0; border-bottom: 1px solid var(--grid); }
+  th { font-weight: 600; color: var(--text-secondary); }
+  .scroll { overflow-x: auto; }
+  .hot { color: var(--critical); font-weight: 600; }
+</style>
+</head>
+<body class="viz-root">
+<main>
+  <h1>Handwriting training</h1>
+  <p class="soft" id="state" aria-live="polite">Waiting for the first numbers.</p>
+  <div class="row" id="runs" role="group" aria-label="Training run"></div>
+  <section class="tiles" id="tiles" aria-label="Now"></section>
+  <section class="charts">
+    <div class="card wide"><div class="head"><h2>Loss, lower is better</h2><div class="keys"></div></div><div class="plot" id="loss"></div></div>
+    <div class="card"><div class="head"><h2>Precision</h2><div class="keys"></div></div><div class="plot" id="precision"></div><p class="small soft" id="about-precision"></p></div>
+    <div class="card"><div class="head"><h2>Recall</h2><div class="keys"></div></div><div class="plot" id="recall"></div><p class="small soft" id="about-recall"></p></div>
+    <div class="card"><div class="head"><h2 id="where">Temperature, °C</h2></div><div class="plot" id="heat"></div><p class="small soft">Hottest of processor and graphics card, last hour</p></div>
+  </section>
+  <section class="card" id="sources" hidden style="margin-top:12px">
+    <div class="head"><h2>Right letter on people it has never seen, by where the handwriting comes from</h2></div>
+    <div class="scroll"><table id="by"></table></div>
+  </section>
+  <h2 style="margin-top:32px">Sample pictures after each round</h2>
+  <p class="soft" id="about-pictures"></p>
+  <div class="row" id="rounds" role="group" aria-label="Round"></div>
+  <section class="sides" id="sides"></section>
+  <details><summary>All numbers as a table</summary><div class="scroll"><table id="table"></table></div></details>
+</main>
+<script>
+const $ = (id) => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
+const svg = (tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+const SETS = [["train", "Train", "examples it learns from"], ["eval", "Eval", "writers it has never seen"]], color = (k) => `var(--series-${k})`;
+const FROM = { uji: "Spain, written on a tablet", plucoll: "Netherlands, joined-up words on a tablet", pengpt: "Written by a small model", ink: "India, real phone photos", poland: "Poland, paper forms", csafe: "USA, letters on paper" };
+/** What the numbers mean: for the letter reader, and for the network that cuts letters out ("cut"). */
+const READ = { precision: "Of all letters it names, how many are right", recall: "Of all whole letters, how many it names correctly", pictures: "Dark is what it is asked about, grey is the ink around it.", tiles: ["letters named and right", "whole letters found"], kinds: [["tp", "True positives", "named a letter, and right"], ["fp", "False positives", "named a letter, but wrong"], ["missed", "Missed letters", "a whole letter it refused"]] };
+const CUT = { precision: "Of all cuts that are complete, how many take no ink of others", recall: "Of all letters, how many are cut out whole and clean", pictures: "Dark is ink it found, red is ink it took from another letter, orange is ink of the letter it left out, grey is other ink.", tiles: ["clean among complete cuts", "letters cut out right"], kinds: [["tp", "True positives", "cut out whole and clean"], ["fp", "False positives", "took ink that is not its own"], ["missed", "Missed ink", "left out some of the letter"]] };
+const pct = (v) => `${(100 * v).toFixed(1)}%`, num = (v) => v.toLocaleString("en-US"), mins = (s) => (s < 90 ? `${Math.round(s)} seconds` : s < 5400 ? `${Math.round(s / 60)} minutes` : `${(s / 3600).toFixed(1)} hours`);
+const S = { runs: [], run: null, chosen: false, info: null, now: null, curves: [], heat: [], pages: {}, round: null, follow: true, hover: {} };
+
+const get = async (path, kind) => {
+  try {
+    const r = await fetch(`data/${path}`, { cache: "no-store" });
+    if (!r.ok) return null;
+    if (kind !== "lines") return await r.json();
+    return (await r.text()).split("\n").flatMap((l) => { try { return l ? [JSON.parse(l)] : []; } catch { return []; } });
+  } catch { return null; }
+};
+
+/** A line chart: hairline grid, 2px lines, end dots, a crosshair that finds the nearest point and one tooltip for all lines. */
+function chart(id, { series, x, y, height = 190, ends, limit, tip }) {
+  const box = $(id), W = Math.max(260, box.clientWidth), H = height, L = 44, R = ends ? 92 : 14, T = 10, B = 26, g = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, tabindex: 0, role: "img", "aria-label": box.closest(".card").querySelector("h2").textContent });
+  const f = y.log ? Math.log : (v) => v, X = (v) => L + ((v - x.min) / (x.max - x.min || 1)) * (W - L - R), Y = (v) => H - B - ((f(v) - f(y.min)) / (f(y.max) - f(y.min) || 1)) * (H - T - B);
+  for (const t of y.ticks) g.append(svg("line", { x1: L, x2: W - R, y1: Y(t), y2: Y(t), stroke: "var(--grid)" }), svg("text", { x: L - 8, y: Y(t) + 4, "text-anchor": "end" }, y.say(t)));
+  g.append(svg("line", { x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: "var(--axis)" }));
+  for (const [v, say, anchor = "middle"] of x.ticks) g.append(svg("text", { x: X(v), y: H - 8, "text-anchor": anchor }, say));
+  if (limit) g.append(svg("line", { x1: L, x2: W - R, y1: Y(limit.at), y2: Y(limit.at), stroke: "var(--text-secondary)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }), svg("text", { x: L + 4, y: Y(limit.at) - 5 }, limit.say));
+  const last = [];
+  for (const s of series) {
+    const p = s.points.filter((q) => q[0] >= x.min);
+    if (!p.length) continue;
+    g.append(svg("path", { d: p.map(([a, b], i) => `${i ? "L" : "M"}${X(a).toFixed(1)} ${Y(Math.min(y.max, Math.max(y.min, b))).toFixed(1)}`).join(""), fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    const e = p[p.length - 1];
+    last.push({ s, x: X(e[0]), y: Y(e[1]), v: e[1] });
+  }
+  for (const e of last) g.append(svg("circle", { cx: e.x, cy: e.y, r: 4, fill: e.s.color, stroke: "var(--surface-1)", "stroke-width": 2 }));
+  // Named at the ends only while there is room between them; the legend names them anyway.
+  if (ends && (last.length < 2 || Math.abs(last[0].y - last[1].y) > 15)) for (const e of last) g.append(svg("text", { x: e.x + 9, y: e.y + 4, class: "end" }, `${e.s.name} ${ends(e.v)}`));
+  const all = [...new Set(series.flatMap((s) => s.points.map((p) => p[0])))].filter((v) => v >= x.min).sort((a, b) => a - b), over = svg("g"), hint = el("div", { className: "tip", hidden: true });
+  const show = (at) => {
+    S.hover[id] = at;
+    over.replaceChildren();
+    hint.hidden = at == null;
+    if (at == null) return;
+    over.append(svg("line", { x1: X(at), x2: X(at), y1: T, y2: H - B, stroke: "var(--axis)" }));
+    const rows = series.map((s) => [s, s.points.find((p) => p[0] === at)]).filter(([, p]) => p);
+    for (const [s, p] of rows) over.append(svg("circle", { cx: X(at), cy: Y(Math.min(y.max, Math.max(y.min, p[1]))), r: 4, fill: s.color, stroke: "var(--surface-1)", "stroke-width": 2 }));
+    hint.replaceChildren(el("div", { className: "soft", textContent: x.name(at) }), ...rows.map(([s, p]) => el("div", {}, Object.assign(el("i"), { style: `background:${s.color}` }), el("b", { textContent: tip(p[1]) }), el("span", { className: "soft", textContent: s.name }))));
+    const w = hint.offsetWidth, scale = box.clientWidth / W, px = X(at) * scale;
+    hint.style.left = `${px + w + 16 > box.clientWidth ? px - w - 12 : px + 12}px`;
+  };
+  g.append(over);
+  g.addEventListener("pointermove", (e) => {
+    const r = g.getBoundingClientRect(), v = ((e.clientX - r.left) / r.width) * W;
+    if (all.length) show(all.reduce((b, a) => (Math.abs(X(a) - v) < Math.abs(X(b) - v) ? a : b)));
+  });
+  g.addEventListener("pointerleave", () => show(null));
+  g.addEventListener("blur", () => show(null));
+  g.addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key) || !all.length) return;
+    e.preventDefault();
+    const i = all.indexOf(S.hover[id]);
+    show(all[Math.max(0, Math.min(all.length - 1, i < 0 ? all.length - 1 : i + (e.key === "ArrowLeft" ? -1 : 1)))]);
+  });
+  const focused = box.contains(document.activeElement);
+  box.replaceChildren(g, hint);
+  if (focused) g.focus({ preventScroll: true });
+  if (all.includes(S.hover[id])) show(S.hover[id]);
+}
+const steps = (lo, hi, n = 4) => {
+  const raw = (hi - lo) / n || 1, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((k) => k >= raw), out = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6));
+  return out;
+};
+
+function draw() {
+  const { info, now, curves, heat } = S;
+  $("runs").replaceChildren(...S.runs.map((r) => el("button", { type: "button", className: "pick", textContent: r.title, onclick: () => choose(r.name, true) })));
+  S.runs.forEach((r, i) => $("runs").children[i].setAttribute("aria-pressed", r.name === S.run));
+  for (const k of document.querySelectorAll(".keys")) if (!k.children.length) k.append(...SETS.map(([key, name]) => el("span", { className: "key" }, Object.assign(el("i"), { style: `background:${color(key)}` }), name)));
+  if (!info) return;
+  const T = info.kind === "cut" ? CUT : READ;
+  for (const k of ["precision", "recall", "pictures"]) $(`about-${k}`).textContent = k === "pictures" ? `Up to 36 picked at random from each set. ${T[k]}` : T[k];
+  $("where").textContent = `Temperature of ${info.machine ?? "ubunex"}, °C`;
+  const at = now?.round ?? 0, age = now ? Date.now() / 1000 - now.at : 0, left = now && at > 0.05 ? (now.seconds / at) * (info.rounds - at) : null;
+  $("state").textContent = !now ? "Loading the examples." : now.ended ? `Finished: ${info.rounds} rounds in ${mins(now.seconds)}, never warmer than ${now.warmest} °C.` : age > 90 ? `No news for ${mins(age)}. The run may have stopped.` : `Round ${Math.min(info.rounds, Math.floor(at) + 1)} of ${info.rounds}${left ? `, about ${mins(left)} left` : ""}. Learning from ${num(info.train)} pictures, ${num(info.numbers)} numbers in the network.`;
+  const end = curves[curves.length - 1], full = curves.filter((c) => Number.isInteger(c.round)), before = full.filter((c) => c !== end).pop();
+  const change = (k, good, say) => {
+    if (!end || !before) return "on writers it has never seen";
+    const d = end.eval[k] - before.eval[k];
+    return `${d > 0 ? "+" : "−"}${say(Math.abs(d))} since round ${before.round}, ${Math.abs(d) < 5e-5 ? "same" : d > 0 === good ? "better" : "worse"}`;
+  };
+  const tile = (name, value, note, hot) => el("div", { className: "card" }, el("p", { className: "small soft", textContent: name }), el("p", { className: `value${hot ? " hot" : ""}`, textContent: value }), el("p", { className: "small soft", textContent: note }));
+  $("tiles").replaceChildren(
+    tile("Eval loss", end ? end.eval.loss.toFixed(3) : "–", end ? change("loss", false, (d) => d.toFixed(3)) : "first point after a quarter round"),
+    tile("Eval precision", end ? pct(end.eval.precision) : "–", end ? change("precision", true, (d) => `${(100 * d).toFixed(1)} points`) : T.tiles[0]),
+    tile("Eval recall", end ? pct(end.eval.recall) : "–", end ? change("recall", true, (d) => `${(100 * d).toFixed(1)} points`) : T.tiles[1]),
+    tile("Temperature", now ? `${now.c} °C` : "–", now ? `Warmest ${now.warmest} °C, limit 90 °C${now.c >= 90 ? ", too hot" : ""}` : "", now?.c >= 90),
+  );
+  const rounds = Array.from({ length: info.rounds + 1 }, (_, i) => i), every = Math.ceil(info.rounds / 16), x = { min: 0, max: info.rounds, ticks: rounds.filter((r) => r % every === 0).map((r) => [r, r]), name: (v) => (Number.isInteger(v) ? `After round ${v}` : `Round ${v.toFixed(2)}`) };
+  const line = (k) => SETS.map(([key, name]) => ({ name, color: color(key), points: curves.map((c) => [c.round, c[key][k]]) }));
+  const values = (k) => curves.flatMap((c) => [c.train[k], c.eval[k]]);
+  if (curves.length) {
+    const v = values("loss"), lo = Math.min(...v) * 0.94, hi = Math.max(...v) * 1.05, marks = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.25, 1.5, 2, 3, 4, 5].filter((t) => t >= lo && t <= hi), thin = Math.ceil(marks.length / 7);
+    chart("loss", { series: line("loss"), x, y: { min: lo, max: hi, log: true, ticks: marks.filter((_, i) => i % thin === 0), say: (t) => String(t) }, height: 280, ends: (t) => t.toFixed(3), tip: (t) => t.toFixed(4) });
+    for (const k of ["precision", "recall"]) {
+      const p = values(k), a = Math.max(0, Math.floor((Math.min(...p) - 0.01) * 20) / 20), b = Math.min(1, Math.ceil((Math.max(...p) + 0.005) * 20) / 20);
+      chart(k, { series: line(k), x, y: { min: a, max: b, ticks: steps(a, b), say: (t) => `${+(100 * t).toFixed(1)}%` }, tip: pct });
+    }
+  } else for (const k of ["loss", "precision", "recall"]) $(k).replaceChildren(el("p", { className: "soft small", textContent: "The first point comes after a quarter of a round." }));
+  if (heat.length) {
+    const t1 = heat[heat.length - 1].at, t0 = Math.max(heat[0].at, t1 - 3600), few = Math.max(1, Math.floor(heat.length / 240)), h = heat.filter((q, i) => q.at >= t0 && (i % few === 0 || i === heat.length - 1)), clock = (s) => new Date(s * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    chart("heat", { series: [{ name: "°C", color: color("train"), points: h.map((q) => [q.at, q.c]) }], x: { min: t0, max: Math.max(t1, t0 + 300), ticks: [[t0, clock(t0), "start"], [Math.max(t1, t0 + 300), clock(Math.max(t1, t0 + 300)), "end"]], name: clock }, y: { min: 50, max: 95, ticks: [50, 60, 70, 80], say: String }, limit: { at: 90, say: "Limit 90" }, tip: (t) => `${t} °C` });
+  }
+  const scored = full.filter((c) => c.by), from = scored.length ? Object.keys(scored[0].by) : [];
+  $("sources").hidden = !from.length;
+  $("by").replaceChildren(el("thead", {}, el("tr", {}, el("th", { textContent: "Source", style: "text-align:left" }), ...scored.map((c) => el("th", { textContent: `Round ${c.round}` })))), el("tbody", {}, ...from.map((k) => el("tr", {}, el("td", { textContent: FROM[k] ?? k, style: "text-align:left" }), ...scored.map((c, i) => el("td", { textContent: pct(c.by[k]), style: i === scored.length - 1 ? "font-weight:650" : "" }))))));
+  const have = full.map((c) => c.round);
+  if (S.follow && have.length) S.round = have[have.length - 1];
+  $("rounds").replaceChildren(...have.map((r) => el("button", { type: "button", className: "pick", textContent: r, onclick: () => ((S.round = r), (S.follow = r === have[have.length - 1]), pictures(), draw()) })));
+  have.forEach((r, i) => { $("rounds").children[i].setAttribute("aria-pressed", r === S.round); $("rounds").children[i].setAttribute("aria-label", `Round ${r}`); });
+  if (!have.length) $("rounds").append(el("p", { className: "soft", textContent: "The first pictures come after the first round." }));
+  const head = ["Round", ...SETS.flatMap(([, n]) => ["loss", "precision", "recall", "TP", "FP", "missed"].map((k) => `${n} ${k}`))];
+  $("table").replaceChildren(el("thead", {}, el("tr", {}, ...head.map((t) => el("th", { textContent: t })))), el("tbody", {}, ...curves.map((c) => el("tr", {}, el("td", { textContent: c.round }), ...SETS.flatMap(([k]) => [c[k].loss.toFixed(4), pct(c[k].precision), pct(c[k].recall), num(c[k].tp), num(c[k].fp), num(c[k].missed)].map((t) => el("td", { textContent: t })))))));
+}
+
+const shade = () => { const c = getComputedStyle(document.body); return ["--ink", "--around"].map((k) => c.getPropertyValue(k).split(",").map(Number)); };
+let shown = "";
+async function pictures() {
+  const { run, round, info } = S;
+  if (round == null || !info) return;
+  const id = `${run}/${round}/${matchMedia("(prefers-color-scheme: dark)").matches}`;
+  if (id === shown) return;
+  const page = (S.pages[`${run}/${round}`] ??= await get(`${run}/round-${round}.json`));
+  if (!page) return void delete S.pages[`${run}/${round}`];
+  if (S.run !== run || S.round !== round) return;
+  shown = id;
+  const say = (k) => info.classes[k] ?? "no letter", [ink, around] = shade(), at = S.curves.find((c) => c.round === round), cut = ([b64, y, got, extra]) => {
+    const c = el("canvas", { width: 48, height: 48 }), raw = atob(b64), d = new ImageData(48, 48);
+    for (let i = 0; i < 48 * 48; i++) {
+      const v = raw.charCodeAt(i);
+      d.data.set([...[around, ink, [214, 40, 57], [235, 140, 20]][v >> 4], Math.round((255 * (v & 15)) / 15)], i * 4);
+    }
+    c.getContext("2d").putImageData(d, 0, 0);
+    return el("figure", { className: "shot" }, c, el("figcaption", {}, el("b", { textContent: say(y) }), el("span", { textContent: `${Math.round(100 * got)}% found` }), el("span", { textContent: `${Math.round(100 * extra)}% not its own` })));
+  };
+  const shot = ([b64, y, guess, sure, none], kind) => {
+    if (info.kind === "cut") return cut([b64, y, guess, sure]);
+    const c = el("canvas", { width: 32, height: 32 }), raw = atob(b64), d = new ImageData(32, 32);
+    for (let i = 0; i < 1024; i++) {
+      const v = raw.charCodeAt(i), own = (v >> 4) / 15, near = (v & 15) / 15, a = Math.max(own, near), use = own >= near ? ink : around;
+      d.data.set([...use, Math.round(255 * a)], i * 4);
+    }
+    c.getContext("2d").putImageData(d, 0, 0);
+    const text = kind === "tp" ? [say(guess), `${Math.round(100 * sure)}% sure`] : kind === "fp" ? [say(guess), `is ${say(y)}`, `${Math.round(100 * sure)}% sure`] : [say(y), "refused", `${Math.round(100 * none)}% sure`];
+    return el("figure", { className: "shot" }, c, el("figcaption", {}, el("b", { textContent: text[0] }), ...text.slice(1).map((t) => el("span", { textContent: t }))));
+  };
+  const KINDS = (info.kind === "cut" ? CUT : READ).kinds;
+  $("sides").replaceChildren(...SETS.map(([key, name, what]) => el("div", { className: "card" }, el("div", { className: "head" }, el("h2", {}, Object.assign(el("i"), { style: `display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:${color(key)}` }), `${name}, round ${round}`), el("span", { className: "small soft", textContent: what })),
+    ...KINDS.map(([k, title, note]) => el("div", { className: "group" }, el("h3", { textContent: title }), el("p", { className: "small soft", textContent: `${note}: ${at ? num(at[key][k]) : "?"} of ${num(info.looked)} pictures looked at` }), el("div", { className: "shots" }, ...page[key][k].map((s) => shot(s, k))))))));
+}
+
+async function choose(name, byHand) {
+  if (byHand) S.chosen = name !== S.runs[S.runs.length - 1]?.name;
+  if (S.run !== name) Object.assign(S, { run: name, info: null, now: null, curves: [], heat: [], round: null, follow: true, hover: {} });
+  await tick();
+}
+let busy = false;
+async function tick() {
+  if (busy) return;
+  busy = true;
+  // Runs of the training machine and of this computer, the one started last at the end: that is the one to show.
+  const found = [...((await get("runs.json")) ?? []), ...((await get("here.json")) ?? [])];
+  if (found.length) S.runs = (await Promise.all(found.map(async (name) => { const run = await get(`${name}/run.json`); return { name, title: run?.title ?? name, started: run?.started ?? 0 }; }))).sort((a, b) => a.started - b.started);
+  const names = S.runs.map((r) => r.name);
+  if (!S.chosen && names.length && S.run !== names[names.length - 1]) Object.assign(S, { run: names[names.length - 1], info: null, now: null, curves: [], heat: [], round: null, follow: true, hover: {} });
+  const run = S.run;
+  if (run) {
+    const [info, now, curves, heat] = await Promise.all([get(`${run}/run.json`), get(`${run}/now.json`), get(`${run}/curves.jsonl`, "lines"), get(`${run}/heat.jsonl`, "lines")]);
+    if (S.run === run) {
+      if (info && S.info && info.started !== S.info.started) (S.pages = {}), (shown = ""), (S.round = null);
+      Object.assign(S, { info: info ?? S.info, now: now ?? S.now, curves: curves ?? S.curves, heat: heat ?? S.heat });
+    }
+  }
+  busy = false;
+  draw();
+  pictures();
+}
+new ResizeObserver(() => draw()).observe(document.querySelector("main"));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", pictures);
+tick();
+setInterval(tick, 4000);
+</script>
+</body>
+</html>

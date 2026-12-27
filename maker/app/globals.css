@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+/* Alegreya Sans, by Juan Pablo del Peral for Huerta Tipográfica, SIL Open Font License (public/type/OFL.txt). */
+@font-face { font-family: "Alegreya Sans"; font-weight: 500; font-display: swap; src: url("/type/alegreya-sans-500-latin.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: "Alegreya Sans"; font-weight: 500; font-display: swap; src: url("/type/alegreya-sans-500-latin-ext.woff2") format("woff2"); unicode-range: U+100-130, U+132-151, U+154-2BA, U+2BD-2C5, U+2C7-2CC, U+1E00-1EFF, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Alegreya Sans"; font-weight: 700; font-display: swap; src: url("/type/alegreya-sans-700-latin.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: "Alegreya Sans"; font-weight: 700; font-display: swap; src: url("/type/alegreya-sans-700-latin-ext.woff2") format("woff2"); unicode-range: U+100-130, U+132-151, U+154-2BA, U+2BD-2C5, U+2C7-2CC, U+1E00-1EFF, U+20A0-20AB, U+20AD-20C0; }
+
+/* Handwriting of six writers of the UJI Pen Characters collection (CC BY 4.0, see the about page), made with this tool. */
+@font-face { font-family: "Hand 2"; font-display: block; src: url("/hands/2.woff2") format("woff2"); }
+@font-face { font-family: "Hand 8"; font-display: swap; src: url("/hands/8.woff2") format("woff2"); }
+@font-face { font-family: "Hand 11"; font-display: swap; src: url("/hands/11.woff2") format("woff2"); }
+@font-face { font-family: "Hand 35"; font-display: swap; src: url("/hands/35.woff2") format("woff2"); }
+@font-face { font-family: "Hand 43"; font-display: swap; src: url("/hands/43.woff2") format("woff2"); }
+@font-face { font-family: "Hand 52"; font-display: swap; src: url("/hands/52.woff2") format("woff2"); }
+@font-face { font-family: "Hand as written"; font-display: swap; src: url("/hands/as-written.woff2") format("woff2"); }
+@font-face { font-family: "Hand very neat"; font-display: swap; src: url("/hands/very-neat.woff2") format("woff2"); }
+@font-face { font-family: "Hand one line"; font-display: swap; src: url("/hands/one-line.woff2") format("woff2"); }
+
+/*
+ * The look is a French school exercise book: cool white paper, fine lilac ruling with a stronger line every fourth, a
+ * pink margin, violet ink. Everything keeps to the ruling: 8 px between fine lines, 32 px between strong ones.
+ */
+@theme {
+  --font-sans: "Alegreya Sans", "Seravek", "Gill Sans Nova", "Segoe UI", sans-serif;
+  --color-paper: #fcfcff;
+  --color-fine: #e4e3f7;
+  --color-rule: #c2c0ec;
+  --color-margin: #f29db1;
+  --color-ink: #40299f;
+  --color-ink-deep: #2c1a78;
+  --color-text: #2a2547;
+  --color-soft: #635e87;
+  --color-wash: #f1f0fc;
+  --color-mark: #ffe45c;
+  --color-good: #0f7355;
+  --color-bad: #b02437;
+  --text-small: 1rem;
+  --text-small--line-height: 1.5rem;
+  --text-base: 1.1875rem;
+  --text-base--line-height: 2rem;
+  --text-lead: 1.375rem;
+  --text-lead--line-height: 2rem;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2rem;
+  --text-large: 2.5rem;
+  --text-large--line-height: 3rem;
+  --radius-sheet: 3px;
+  --radius-control: 10px;
+}
+
+@layer base {
+  html { color-scheme: light; background: var(--color-paper); scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 1.1875rem; line-height: 2rem; font-weight: 500; color: var(--color-text); }
+  ::selection { background: var(--color-mark); color: var(--color-text); }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; border-radius: 4px; }
+  a { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-rule); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  a:hover { text-decoration-color: currentColor; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  strong { font-weight: 700; }
+  h1, h2, h3 { font-weight: 700; text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+@layer components {
+  /* The ruling. --drop moves it so that text of a given size stands on the strong lines. */
+  .ruled {
+    --drop: 0px;
+    background-image:
+      linear-gradient(var(--color-rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-rule) 1px, transparent 1px),
+      linear-gradient(var(--color-fine) 1px, transparent 1px);
+    background-size: 32px 32px, 32px 32px, 32px 8px;
+    background-position: 0 var(--drop);
+  }
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; gap: .625rem; min-height: 3rem; padding: .25rem 1.375rem;
+    border-radius: var(--radius-control); font-weight: 700; font-size: 1.1875rem; line-height: 1.5rem; text-decoration: none; text-align: center;
+    background: var(--color-ink); color: #fff; transition: background-color .12s;
+  }
+  .button:hover { background: var(--color-ink-deep); }
+  .button:disabled { background: var(--color-soft); }
+  .button-quiet { background: var(--color-paper); color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-rule); }
+  .button-quiet:hover { background: var(--color-wash); box-shadow: inset 0 0 0 2px var(--color-ink); }
+  .button-quiet:disabled { background: transparent; color: var(--color-soft); box-shadow: inset 0 0 0 2px var(--color-fine); }
+  .field { border-radius: 6px; background: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-soft); padding: .5rem .75rem; min-height: 2.5rem; }
+  .field:focus { outline: 3px solid var(--color-ink); outline-offset: 0; box-shadow: none; }
+  /* The same text twice: the box people type in and the copy that gives it its height must break lines in the same places. */
+  .paper-text { white-space: pre-wrap; overflow-wrap: break-word; padding: 0; margin: 0; border: 0; font-feature-settings: "calt", "kern", "liga"; }
+  /* The headline writes itself, line after line. */
+  .written span { display: inline-block; animation: written 1s cubic-bezier(.4, .1, .6, .9) both; }
+  .written span + span { animation-delay: .9s; animation-duration: .6s; }
+  @keyframes written { from { clip-path: inset(-20% 100% -30% -2%); } to { clip-path: inset(-20% -5% -30% -2%); } }
+  .card::backdrop { background: rgb(44 26 120 / .35); }
+  /* While a photo is being read, light moves over it once and again. */
+  .reading { animation: reading 2.4s ease-in-out infinite; }
+  @keyframes reading { 50% { opacity: .55; } }
+  .link { color: var(--color-ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--color-rule); text-decoration-thickness: 2px; text-underline-offset: 4px; min-height: 2.75rem; }
+  .link:hover { text-decoration-color: currentColor; }
+
+  /* Sliders: a line of ink with a round nib to hold. */
+  input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 2.5rem; background: transparent; cursor: pointer; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--color-rule); }
+  input[type="range"]::-moz-range-track { height: 3px; border-radius: 2px; background: var(--color-rule); }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -11.5px; border-radius: 50%; background: var(--color-ink); border: 4px solid var(--color-paper); box-shadow: 0 0 0 2px var(--color-ink); }
+  input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--color-ink); border: 4px solid var(--color-paper); box-shadow: 0 0 0 2px var(--color-ink); }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  .desk, .paper-half { display: block; height: auto; position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* The app page: its start is in the page from the beginning, but out of sight while a saved font is on its way (Studio.tsx). */
+html[data-opens] .until-ready { visibility: hidden; }
+
+/* The editor has its own viewport. The typing sheet remains intact behind it. */
+body:has(.card-editor[open]) { overflow: hidden; }
+.card-editor {
+  position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; background: var(--color-paper); color: var(--color-text);
+  overflow: auto; overscroll-behavior: contain;
+}
+.card-editor[open] { display: flex; flex-direction: column; }
+.card-workspace { display: grid; flex: 1; grid-template-columns: minmax(0,1fr) minmax(25rem, 32rem); }
+.card-preview {
+  display: grid; place-items: center; padding: clamp(16px,4vw,56px); background-color: var(--color-wash);
+  position: sticky; top: 0; align-self: start; height: calc(100dvh - 61px);
+}
+.card-preview button { max-width: 100%; cursor: text; }
+.card-preview canvas {
+  width: auto; height: auto; max-width: 100%; max-height: min(74dvh, 52rem);
+  box-shadow: 0 2px 6px #2c1a7814, 0 14px 35px #2c1a781c; border-radius: 4px;
+}
+.card-controls { display: flex; min-width: 0; flex-direction: column; gap: 12px; padding: 24px 28px; border-left: 1px solid var(--color-rule); }
+.card-choice {
+  border-radius: 8px; cursor: pointer; padding: 8px 4px; font-size: 1rem; line-height: 1.15;
+  text-align: center; font-weight: 700; color: var(--color-soft);
+}
+.card-choice span { display: block; margin-top: 7px; }
+.card-choice:hover, .card-choice:has(:checked) { color: var(--color-ink); background: var(--color-wash); }
+.card-choice:has(:checked) { box-shadow: inset 0 0 0 2px var(--color-ink); }
+.card-choice:has(:focus-visible) { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+@media (max-width: 899px) {
+  .card-workspace { display: block; }
+  .card-preview { padding: 12px; height: auto; position: static; border-bottom: 1px solid var(--color-rule); }
+  .card-preview canvas { max-height: min(32dvh, 300px); }
+  .card-controls { max-width: 35rem; margin: auto; padding: 12px 16px 40px; gap: 8px; border: 0; }
+  .card-controls:focus-within textarea { scroll-margin-bottom: 15dvh; }
+}
+#card-print { display: none; }
+@media print {
+  body:has(#card-print) { overflow: visible; }
+  body:has(#card-print) .desk, .card-editor[open], .card-editor::backdrop { display: none !important; }
+  #card-print { display: grid; place-items: center; height: 100vh; break-inside: avoid; }
+  #card-print canvas:not([hidden]) { display: block; width: 100mm; max-height: 178mm; height: auto; print-color-adjust: exact; }
+}
+
+.card-gallery {
+  position: relative; display: flex; gap: 5px; overflow-x: auto; padding: 5px;
+  overscroll-behavior: contain; scrollbar-width: thin;
+}
+.card-gallery .card-choice { flex: 0 0 max(5.6rem, 22%); font-size: .92rem; }
+.card-gallery small { font-weight: normal; }
+.card-gallery.expanded {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); max-height: 48dvh;
+}
