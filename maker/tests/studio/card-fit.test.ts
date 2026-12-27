@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { cardGeometry, fitText, MIN_SIZE, normalMessage, type Box, type Measurer } from "@/lib/cards/fit";
-import type { Design, Shape } from "@/lib/cards/options";
+import { catalog as designs, type Shape } from "@/lib/cards/options";
 
 const measure: Measurer = (text, size) => ({ width: [...text].length * size * .55, left: text ? size * .08 : 0, right: text ? [...text].length * size * .55 + size * .05 : 0, ascent: text ? size * .85 : 0, descent: text ? size * .25 : 0 });
 const box: Box = { x: 100, y: 200, w: 800, h: 700 };
-const designs: Design[] = ["garden", "note", "photo", "cake", "sunrise", "lemons", "fireworks", "recipe"];
 
 function expectInside(ink: Box, area: Box) {
   expect(ink.x).toBeGreaterThanOrEqual(area.x);

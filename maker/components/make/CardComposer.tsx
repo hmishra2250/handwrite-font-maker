@@ -1,21 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { checkMessage, LIMIT } from "@/lib/cards/message";
-import { choices, CREDIT, designs, firstDesign, PHOTO, PRINT, rememberDesign, STORY, type Design, type Shape } from "@/lib/cards/options";
-import { drawThumbnail } from "@/lib/cards/render";
+import { LAYERS, CREDIT, designs, firstDesign, PHOTO, PRINT, rememberDesign, STORY, type Design, type Shape } from "@/lib/cards/options";
+import { exportCardLayers } from "@/lib/cards/exports";
+import { CardGallery } from "./CardGallery";
 import { NAME, SITE } from "@/lib/site";
 import { hand, readyForCard } from "@/lib/studio/hand";
 import { HELLO, useStudio } from "@/lib/studio/store";
 import { CardPhoto, useCardPhoto } from "./CardPhoto";
 import { saveFile } from "./save";
 import { useCardImage } from "./useCardImage";
-
-function Thumbnail({ design }: { design: Design }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { drawThumbnail(ref.current!, design); }, [design]);
-  return <canvas ref={ref} className="mx-auto w-full max-w-16 rounded-sm shadow-sm" aria-hidden="true" />;
-}
 
 function Copy({ text, label }: { text: string; label: string }) {
   const [status, setStatus] = useState<"done" | "manual">();
@@ -35,31 +30,32 @@ function canShare(file?: File) {
   catch { return false; }
 }
 
-type Props = { onClose: () => void; backRequest: number };
-export function CardComposer({ onClose, backRequest }: Props) {
+type Props = { initialDesign?: Design; onClose: () => void; backRequest: number };
+export function CardComposer({ initialDesign, onClose, backRequest }: Props) {
   const { project, text } = useStudio(s => s.work!), saved = useStudio(s => s.saved);
   const font = hand.use(), ready = readyForCard(font, project.id);
   const dialog = useRef<HTMLDialogElement>(null), confirm = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLTextAreaElement>(null), back = useRef(backRequest);
-  const [design, setDesign] = useState(() => firstDesign(project.id));
+  const [design, setDesign] = useState(() => initialDesign ?? firstDesign(project.id));
   const [shape, setShape] = useState<Shape>("post"), [words, setWords] = useState("");
   const [credit, setCredit] = useState(false), [composing, setComposing] = useState(false);
   const [prompt, setPrompt] = useState<"close" | "again">(), [working, setWorking] = useState(false);
   const [status, setStatus] = useState<{ file: File; message: string; done: boolean }>();
   const [dropHint, setDropHint] = useState(false);
-  const source = useCardPhoto(), postcard = design === "photo";
+  const source = useCardPhoto(), count = designs[design].photos;
+  const photos = useMemo(() => source.photos.slice(0, count), [source.photos, count]);
+  const missing = count - photos.filter(Boolean).length;
   const check = checkMessage(words, font.made, project);
-  const photo = postcard ? source.photo : undefined;
   const problem = composing ? "" : font.broken ? "Your font couldn’t load. Go back and try again." :
     !ready ? "Preparing your handwriting…" : check.error ||
-    (postcard && !photo ? "Choose a photo to finish the card." : "");
-  const valid = !problem && !composing && !(postcard && source.loading);
+    (missing ? count === 1 ? "Choose a photo to finish the card." : `Add ${missing} more to finish your collage.` : "");
+  const valid = !problem && !composing && !source.loading;
   const { preview, print, file, error, retry, isCurrent } = useCardImage({
-    id: project.id, design, shape, message: check.message, photo, font, valid,
+    id: project.id, design, shape, message: check.message, photos, font, valid,
     credit: credit ? `Made with ${NAME}` : undefined,
   });
   const result = status?.file === file ? status : undefined;
-  const dirty = !!(words || source.photo || source.loading);
+  const dirty = !!(words || source.dirty);
   const confirmClose = () => dirty ? setPrompt("close") : onClose();
 
   useEffect(() => {
@@ -93,7 +89,7 @@ export function CardComposer({ onClose, backRequest }: Props) {
     setPrompt(undefined);
     source.remove();
     requestAnimationFrame(() => {
-      if (postcard) dialog.current?.querySelector<HTMLInputElement>("[data-photo] input")?.focus();
+      if (count) dialog.current?.querySelector<HTMLInputElement>("[data-photo] input")?.focus();
       else field.current?.focus();
     });
   }
@@ -110,6 +106,19 @@ export function CardComposer({ onClose, backRequest }: Props) {
         message: share ? "Couldn’t share. Save the image instead." : "Couldn’t save the image. Try again." });
     } finally { setWorking(false); }
   }
+  async function saveParts(kind: "ink" | "pdf") {
+    if (!file || working || !isCurrent()) return;
+    setWorking(true);
+    try {
+      const part = await exportCardLayers({ design, shape, message: check.message, family: font.family, photos }, kind);
+      if (!isCurrent()) return;
+      saveFile(part, part.name, part.type);
+      rememberDesign(project.id, design);
+      setStatus({ file, done: true, message: "Save requested. Check your downloads." });
+    } catch {
+      if (isCurrent()) setStatus({ file, done: false, message: "Couldn’t prepare that file. Try saving the finished image." });
+    } finally { setWorking(false); }
+  }
   const printable = PRINT && !!file;
   return <>
     <dialog ref={dialog} className="card-editor no-print" aria-labelledby="card-title"
@@ -119,36 +128,27 @@ export function CardComposer({ onClose, backRequest }: Props) {
         e.preventDefault();
         const files = e.dataTransfer.files;
         if (!PHOTO || !files.length) return;
-        if (!postcard || !(e.target as HTMLElement).closest("[data-photo]")) {
+        if (!count || !(e.target as HTMLElement).closest("[data-photo]")) {
           setDropHint(true);
           return;
         }
         setDropHint(false);
-        if (files.length === 1) void source.choose(files[0]);
-        else source.setProblem("Choose one JPG, PNG or WebP up to 12 MB and 16 MP.");
+        void source.choose(files, count);
       }}>
       <header className="flex items-center justify-between gap-3 border-b border-rule px-4 py-2 sm:px-8">
         <h1 id="card-title" className="text-lead font-bold sm:text-title">Make a card</h1>
         <button className="link" onClick={confirmClose}>Back to font</button>
       </header>
       <div className="card-workspace">
-        <div className="card-preview ruled" data-photo={postcard ? "" : undefined}>
+        <div className="card-preview ruled" data-photo={count ? "" : undefined}>
           <button type="button" aria-label="Edit your message" onClick={() => field.current?.focus()}>
             <canvas ref={preview} role="img" aria-label={`Card preview · ${designs[design].title}. ${valid && !error ? check.message : ""}`} />
           </button>
         </div>
         <div className="card-controls">
-          <fieldset>
-            <legend className="font-bold">Choose a design</legend>
-            <div className="mt-1 grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-1">
-              {choices.map(d => <label key={d} className="card-choice relative">
-                <input className="absolute inset-0 size-full cursor-pointer opacity-0" type="radio" name="design" checked={d === design} onChange={() => { setDesign(d); setDropHint(false); }} />
-                <Thumbnail design={d} /><span>{designs[d].title}</span>
-              </label>)}
-            </div>
-          </fieldset>
-          {dropHint && <p className="text-small" role="status">{postcard ? "Drop your photo on the preview or choose a photo below." : "Choose Photo postcard to add a photo."}</p>}
-          {postcard && <CardPhoto source={source} />}
+          <CardGallery design={design} select={d => { setDesign(d); setDropHint(false); }} />
+          {dropHint && <p className="text-small" role="status">{count ? "Drop photos on the preview or choose them below." : "Choose a photo design to add pictures."}</p>}
+          {PHOTO && <CardPhoto source={source} count={count} />}
           <div>
             <div className="flex items-center justify-between">
               <label className="font-bold" htmlFor="card-message">Your message</label>
@@ -185,6 +185,13 @@ export function CardComposer({ onClose, backRequest }: Props) {
             {canShare(file) && <button className="button button-quiet" disabled={working} onClick={() => void send(true)}>Share</button>}
             {PRINT && <button className="link px-2" disabled={!printable || working} onClick={() => { if (isCurrent()) window.print(); }}>Print</button>}
           </div>
+          {LAYERS && <details className="text-small">
+            <summary className="cursor-pointer font-bold">Use in Canva or another editor</summary>
+            <p className="my-2">Save the image above for a finished card. For just the writing, upload a transparent PNG. To type new words, go back to your font and choose Use in Canva.</p>
+            <button className="link" disabled={working || !file} onClick={() => void saveParts("ink")}>Save transparent words</button>
+            <p className="my-2">The experimental PDF separates the art, photos and handwriting into images. Editors may flatten or move them. The words stay a picture. Both downloads omit the credit.</p>
+            <button className="link" disabled={working || !file} onClick={() => void saveParts("pdf")}>Save layered PDF</button>
+          </details>}
           {result && <div role="status" className="text-small">
             <p>{result.message}</p>
             {result.done && <div className="flex flex-wrap gap-x-5">

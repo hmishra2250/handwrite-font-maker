@@ -1,4 +1,5 @@
 import type { Design, Shape } from "./options";
+import { photoLayout } from "./layout";
 
 export type Box = { x: number; y: number; w: number; h: number };
 export type InkMetrics = { width: number; left: number; right: number; ascent: number; descent: number };
@@ -17,11 +18,13 @@ export function cardGeometry(design: Design, shape: Shape, credit = false) {
   let ink = "#1B2A6B", maxSize = 128, align: "left" | "center" = "center";
   if (design === "note") { box = { x: 127, y: 218, w: 826, h: artHeight - 373 }; ink = "#203879"; maxSize = 117; align = "left"; }
   if (design === "cake") { box = { x: 98, y: artHeight * .085, w: 884, h: artHeight * .45 }; ink = "#652443"; }
-  if (design === "photo") { const h = Math.round(artHeight * .62); box = { x: 87, y: h + 67, w: 906, h: artHeight - h - 143 }; ink = "#283238"; maxSize = 100; }
   if (design === "sunrise") { box = { x: 105, y: artHeight * .07, w: 870, h: artHeight * .47 }; ink = "#123A4D"; }
   if (design === "lemons") { const s = Math.min(1.25, Math.max(.74, artHeight / 1350)); box = { x: 150, y: 366 * s, w: 780, h: artHeight - 746 * s }; ink = "#1C3A78"; }
   if (design === "fireworks") { box = { x: 110, y: artHeight * .31, w: 860, h: artHeight * .42 }; ink = "#1D3FA8"; }
   if (design === "recipe") { box = { x: 110, y: 290, w: 864, h: artHeight - 412 }; ink = "#254938"; maxSize = 88; align = "left"; }
+  if (["jam", "things", "letter"].includes(design)) { box = { x: 140, y: artHeight * .25, w: 800, h: artHeight * .5 }; ink = "#3d278e"; }
+  const picture = photoLayout(design, artHeight);
+  if (picture) { box = picture.box; ink = picture.ink; maxSize = picture.maxSize; }
   const x = Math.max(72, box.x), y = Math.max(end, box.y), right = Math.min(WIDTH - 72, box.x + box.w), bottom = Math.min(height - end, artHeight - (credit ? 10 : 0), box.y + box.h);
   return { height, artHeight, box: { x, y, w: Math.max(0, right - x), h: Math.max(0, bottom - y) }, ink, maxSize, align,
     credit: credit ? { x: 72, y: artHeight + 12, w: WIDTH - 144, h: 70 } : undefined };

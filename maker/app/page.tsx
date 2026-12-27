@@ -4,7 +4,7 @@ import { HomeSteps } from "@/components/site/HomeSteps";
 import { OtherApp } from "@/components/make/OtherApp";
 import Link from "@/components/site/Link";
 import { TryIt } from "@/components/site/TryIt";
-import { CARDS, choices, designs } from "@/lib/cards/options";
+import { CARDS, choices, designs, photoCount, type Design } from "@/lib/cards/options";
 import { NEAT, ONE_LINE } from "@/lib/hands";
 import { COPY_LINES } from "@/lib/lines";
 import { share, SIX } from "@/lib/results";
@@ -45,6 +45,18 @@ const QUESTIONS: [q: string, a: string, more?: [says: string, href: string]][] =
   ["Does pencil work?", "Yes, if it is not too faint. A dark pen gives smoother letters."],
 ];
 
+function CardExamples({ items }: { items: Design[] }) {
+  return <div className={`my-7 grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-6 ${items.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
+    {items.map(d => <Link key={d} href={`/make/?card=1&design=${d}`} aria-label={`Make ${designs[d].title}`} className="group block no-underline">
+      {/* eslint-disable-next-line @next/next/no-img-element -- static illustrations in a static export */}
+      <img src={`/cards/${d}.webp`} alt={designs[d].example} width={432} height={540} loading="lazy"
+        className="w-full rounded-sm shadow-md motion-safe:transition-transform motion-safe:group-hover:-translate-y-1" />
+      <span className="mt-2 block font-bold group-hover:underline">{designs[d].title}</span>
+      <span className="text-small text-soft">{photoCount(designs[d].photos)}</span>
+    </Link>)}
+  </div>;
+}
+
 export default function Home() {
   const data = [
     { "@type": "WebApplication", name: NAME, url: SITE, applicationCategory: "DesignApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, isAccessibleForFree: true, license: `${CODE}/blob/main/LICENSE`, author: PERSON, description: "Turns a photo of six handwritten lines into a font, in the browser." },
@@ -73,14 +85,12 @@ export default function Home() {
           </section>
           {CARDS && <section className="border-t border-rule py-12" aria-labelledby="card-examples">
             <h2 className="text-large" id="card-examples">What will you write first?</h2>
-            <p className="mt-2 max-w-2xl">Make a card in your own handwriting, then save it as a picture. Your saved font is ready for the next note in this browser.</p>
-            <div className={`my-7 grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-6 ${choices.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
-              {choices.map(d => <figure key={d}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- fixed local examples in a static export */}
-                <img src={`/cards/${d}.webp`} alt={designs[d].example} width={432} height={540} loading="lazy" className="w-full rounded-sm shadow-md" />
-                <figcaption className="mt-2 font-bold">{designs[d].title}</figcaption>
-              </figure>)}
-            </div>
+            <p className="mt-2 max-w-2xl">Pick a design. Write in your own hand, save a picture and come back for the next occasion with the same font.</p>
+            <CardExamples items={choices.slice(0, 4)} />
+            {choices.length > 4 && <details className="mb-6">
+              <summary className="cursor-pointer font-bold text-ink">See {choices.length - 4} more designs</summary>
+              <CardExamples items={choices.slice(4)} />
+            </details>}
             <Link className="button" href="/make/?card=1">Make a card in my handwriting</Link>
             <p className="mt-2 text-small text-soft">Start a new message in the maker. The examples use a sample handwriting.</p>
           </section>}

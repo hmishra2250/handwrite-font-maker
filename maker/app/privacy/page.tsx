@@ -36,9 +36,10 @@ export default function Page() {
 
       {CARDS && <>
         <h2>What happens to a card?</h2>
-        <p>Your card message{PHOTO ? " and the photo you choose for a postcard stay" : " stays"} in memory while you edit. Closing the card or reloading the page clears the draft. A saved image stays where you put it. If you share it, the app you choose receives the image. Your font file stays here.</p>
+        <p>Your card message{PHOTO ? " and any pictures you choose stay" : " stays"} in memory while you edit. Closing the card or reloading the page clears the draft. Switching designs keeps unused photos in the editor. Only the visible crops appear in your saved card. Downloads stay where you put them. If you share it, the app you choose receives the image. Your font file stays here.</p>
         {REMEMBER && <p>After you save or share a card, this browser remembers which design you used for that font. Deleting the font removes that preference.</p>}
       </>}
+      <p>If you upload a download to another service, that service receives the file you choose. A font lets other people type in your handwriting. Share it only with people you trust.</p>
       <h2>How long it stays</h2>
       <p>Your fonts stay until you delete them, with a few exceptions. Safari may clear them if you use it for seven days without coming back to this website. Any browser may clear them when the device runs out of space, and private windows forget everything when you close them.</p>
       <p>To be safe, choose <strong>Your work as a file</strong> under Download. You can open that file again at any time.</p>

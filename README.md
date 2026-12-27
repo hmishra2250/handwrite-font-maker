@@ -14,24 +14,33 @@ Nothing was corrected by hand here. The page is from the [CSAFE Handwriting Data
 
 ## Write a card
 
-Open **Make a card** on the typing sheet, or choose **Write a note** beside a saved font to skip scanning. Type a short message in your own handwriting, check the preview and save a PNG. On devices that support sharing files, Share opens the system share sheet with just that image. **Write another** keeps the design and size, then clears the words, photo and optional credit after confirmation.
+Open **Make a card** on the typing sheet, or choose **Write a note** beside a saved font to skip scanning. Type a short message in your own handwriting, check the preview and save a PNG. On devices that support sharing files, Share opens the system share sheet with just that image. **Write another** keeps the design and size, then clears the words, photos and optional credit after confirmation.
 
 - Choose Post (1080 × 1350) or Story (1080 × 1920). The limit is 280 characters. Shorter messages may still need trimming to fit. The editor flags missing characters and never cuts a word to make it fit.
-- Photo postcards accept one JPG, PNG or WebP up to 12 MiB and 16 megapixels. The preview shows the centre crop. Print produces a single card without the optional “Made with” line.
+- Browse [24 designs](maker/docs/card-library.md) by occasion. Ten are illustrated notes, eight use a single photo, and six are collages with two to six photos. Each JPG, PNG or WebP can be up to 12 MiB and 16 megapixels. Adjust the crops or reorder photos before saving. Switching layouts keeps unused pictures in memory. Exports include only the visible crops.
+- The “Made with” line starts off. Turn it on for the saved or shared image if you like. Printed cards, transparent writing and PDF parts are always clean.
 - Closing the editor or reloading clears the draft. Only the last design used for a save or share is remembered for each font in this browser. Deleting the font clears that preference.
+
+### Use the handwriting elsewhere
+
+Choose **Use in Canva** on the typing sheet to download an editable TTF or transparent handwriting PNG, then import it into your destination. The maker includes instructions for Canva, Goodnotes, Procreate, Figma, Cricut, Office and Adobe Express. Font upload eligibility varies. The PNG works as a picture. Nobody else receives a file until you share or upload it.
+
+In Cards, the experimental PDF keeps the art, visible photo crops and handwritten words as separate images. Importers can flatten or move them. Use the finished PNG for an exact copy.
+
+For gift tags or product labels, type one label per line and choose **Print labels**. Print the PDF on plain A4 or US Letter at 100%. Cut on the guides for fourteen 90 × 35 mm labels per page.
 
 ### Choose a release at build time
 
-Run the commands below from `maker/`. Rebuild to change the available features. The default includes Thank you, Just because, Photo postcard and Birthday.
+Run the commands below from `maker/`. Rebuild to change the available features. The full library is the default.
 
 | Build | Available cards |
 |---|---|
-| `npm run build` | Four launch designs |
-| `NEXT_PUBLIC_CARDS=all npm run build` | All eight, including Good luck, Come over, You did it and Family recipe |
+| `npm run build` | All 24 designs |
+| `NEXT_PUBLIC_CARDS=launch npm run build` | Thank you, Just because, Photo postcard and Birthday |
 | `NEXT_PUBLIC_CARDS=core npm run build` | Thank you, Just because and Birthday with Post, save and supported sharing |
 | `NEXT_PUBLIC_CARDS=off npm run build` | Font maker only |
 
-Set any of `NEXT_PUBLIC_CARD_PHOTO`, `NEXT_PUBLIC_CARD_PRINT`, `NEXT_PUBLIC_CARD_STORY`, `NEXT_PUBLIC_CARD_CREDIT` or `NEXT_PUBLIC_CARD_REMEMBER` to `off` to omit that feature. Use the same environment when running browser tests. Run `node tools/card-examples.mjs` to regenerate the homepage illustrations and check each design against all six sample fonts, both sizes and both credit settings.
+Set any of `NEXT_PUBLIC_CARD_PHOTO`, `NEXT_PUBLIC_CARD_PRINT`, `NEXT_PUBLIC_CARD_STORY`, `NEXT_PUBLIC_CARD_CREDIT`, `NEXT_PUBLIC_CARD_LAYERS` or `NEXT_PUBLIC_CARD_REMEMBER` to `off` to omit that feature. Use the same environment when running browser tests. Run `node tools/card-examples.mjs` to regenerate the homepage illustrations and check each design against all six sample fonts, both sizes and both credit settings.
 
 ## How it works
 

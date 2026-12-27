@@ -73,9 +73,9 @@ describe("postcard decode lifetime", () => {
     vi.stubGlobal("createImageBitmap", decoder);
     vi.stubGlobal("document", { createElement: () => canvas });
     expect(await readCardPhoto(asFile(bytes, ""))).toBe(canvas);
-    expect(canvas).toMatchObject({ width: 1200, height: 2400 });
+    expect(canvas).toMatchObject({ width: 720, height: 1440 });
     expect(decoder.mock.calls[0]?.[1]).toEqual({ imageOrientation: "from-image" });
-    expect(drawImage).toHaveBeenCalledWith(bitmap, 0, 0, 1200, 2400);
+    expect(drawImage).toHaveBeenCalledWith(bitmap, 0, 0, 720, 1440);
     expect(close).toHaveBeenCalledOnce();
   });
 

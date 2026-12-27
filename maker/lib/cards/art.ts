@@ -1,5 +1,7 @@
 // Canvas artwork adapted from the existing card designs, MIT © 2026 Himadri.
 import type { Design } from "./options";
+import { drawIllustrated } from "./illustrated";
+import { drawPhotoArt } from "./photo-art";
 type Ctx = CanvasRenderingContext2D;
 type Pt = [number, number];
 const W = 1080;
@@ -373,11 +375,11 @@ function lemons(ctx: Ctx, w: number, h: number) {
   });
 }
 
-const backgrounds: Record<Design, string> = { garden: "#FFCF48", note: "#fffaf0", photo: "#fffdf6", cake: "#f9cadd", sunrise: "#FFDDA0", lemons: "#CFE4F4", fireworks: "#FBFBF8", recipe: "#fff9e7" };
+const backgrounds: Record<Design, string> = { garden: "#FFCF48", note: "#fffaf0", photo: "#fffdf6", cake: "#f9cadd", sunrise: "#FFDDA0", lemons: "#CFE4F4", fireworks: "#FBFBF8", recipe: "#fff9e7", jam: "#ffe9df", things: "#f4f0ff", letter: "#f3acc5", portrait: "#f9d985", instant: "#eee7f4", bloom: "#e8eddc", stamp: "#e6ece1", night: "#192a48", keepsake: "#eee5d3", sunbeam: "#f6c776", duo: "#f8efdf", booth: "#f1ddd2", grid: "#fff4d6", film: "#e9d3a4", album: "#c7ad91", confetti: "#fae9db" };
 export const backgroundOf = (design: Design) => backgrounds[design];
 
 /** Draw only the background. Message and credit are composed separately at output size. */
-export function drawArt(g: Ctx, design: Design, H: number, photo?: HTMLCanvasElement): void {
+export function drawArt(g: Ctx, design: Design, H: number): void {
   const existing = { garden, sunrise, lemons, fireworks };
   if (design in existing) {
     existing[design as keyof typeof existing](g, W, H, 1);
@@ -387,6 +389,8 @@ export function drawArt(g: Ctx, design: Design, H: number, photo?: HTMLCanvasEle
   const rect = (x: number, y: number, w: number, h: number, color: string) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
   const shape = (d: string, color: string) => { g.fillStyle = color; g.fill(new Path2D(d)); };
   rect(0, 0, W, H, backgrounds[design]);
+  if (design === "jam" || design === "things" || design === "letter") { drawIllustrated(g, design, H); return; }
+  if (drawPhotoArt(g, design, H)) return;
   if (design === "note") {
     g.strokeStyle = "#4b6990"; g.lineWidth = 3; g.strokeRect(34, 34, 1012, H - 68);
     g.lineWidth = 1.5; g.strokeRect(44, 44, 992, H - 88);
@@ -404,23 +408,6 @@ export function drawArt(g: Ctx, design: Design, H: number, photo?: HTMLCanvasEle
       });
       for (const [x, y] of [[-368, -360], [338, -460], [420, -236], [-305, -518]]) at(g, x, y, 0, 1, () => shape("M0 -45 L9 -9 L32 0 L9 9 L0 45 L-9 9 L-32 0 L-9 -9Z", "#fffbea"));
     });
-  }
-  if (design === "photo") {
-    const frame = { x: 52, y: 52, w: 976, h: Math.round(H * .62) };
-    g.save(); g.beginPath(); g.rect(frame.x, frame.y, frame.w, frame.h); g.clip();
-    if (photo && photo.width && photo.height) {
-      const k = Math.max(frame.w / photo.width, frame.h / photo.height);
-      g.drawImage(photo, frame.x + (frame.w - photo.width * k) / 2, frame.y + (frame.h - photo.height * k) / 2, photo.width * k, photo.height * k);
-    } else {
-      rect(frame.x, frame.y, frame.w, frame.h, "#e8e8dd");
-      const y = frame.y + frame.h / 2;
-      g.lineWidth = 5; g.strokeStyle = "#9aa89b"; g.strokeRect(420, y - 94, 240, 160);
-      g.beginPath(); g.moveTo(426, y + 54); g.lineTo(496, y - 17); g.lineTo(540, y + 27); g.lineTo(590, y - 38); g.lineTo(654, y + 50); g.stroke();
-      oval(g, "#9aa89b", 482, y - 53, 15, 15);
-      g.fillStyle = "#445e50"; g.font = "500 34px sans-serif"; g.textAlign = "center";
-      g.fillText("Choose your photo", 540, y + 133);
-    }
-    g.restore();
   }
   if (design === "recipe") {
     for (const y of [0, H - 60]) for (let j = 0; j < 36; j++) {

@@ -1,17 +1,12 @@
-import type { Design, Shape } from "./options";
+import type { CardImage, Design, Shape } from "./options";
+import { drawSlot, photoLayout } from "./layout";
 import { backgroundOf, drawArt } from "./art";
 import { cardGeometry, fitText, normalMessage, WIDTH } from "./fit";
 
-export type CardOptions = { design: Design; shape: Shape; message: string; family: string; photo?: HTMLCanvasElement; credit?: string };
+export type CardOptions = { design: Design; shape: Shape; message: string; family: string; photos?: readonly (CardImage | undefined)[]; credit?: string };
 
-/** One full-resolution bitmap supplies the preview, downloaded image and share attachment. */
-export function renderCard(canvas: HTMLCanvasElement, { design, shape, message, family, photo, credit }: CardOptions): boolean {
-  const geo = cardGeometry(design, shape, !!credit);
-  canvas.width = WIDTH; canvas.height = geo.height;
-  const g = canvas.getContext("2d", { alpha: false });
-  if (!g) return false;
-  g.fillStyle = backgroundOf(design); g.fillRect(0, 0, WIDTH, geo.height);
-  g.save(); drawArt(g, design, geo.artHeight, photo); g.restore();
+type Geometry = ReturnType<typeof cardGeometry>;
+function paintInk(g: CanvasRenderingContext2D, { message, family, credit }: CardOptions, geo: Geometry): boolean {
   g.textAlign = "left"; g.textBaseline = "alphabetic"; g.textRendering = "optimizeLegibility";
   const normalized = normalMessage(message);
   if (normalized && (!family || [...normalized].length > 280)) return false;
@@ -41,5 +36,32 @@ export function drawThumbnail(canvas: HTMLCanvasElement, design: Design): void {
   canvas.width = 216; canvas.height = 270;
   const g = canvas.getContext("2d", { alpha: false });
   if (!g) return;
-  g.scale(.2, .2); drawArt(g, design, 1350);
+  g.scale(.2, .2); g.save(); drawArt(g, design, 1350); g.restore();
+  for (const slot of photoLayout(design, 1350)?.slots ?? []) drawSlot(g, slot);
+}
+
+/** Each output uses the same coordinates and the same rasterized visible crops. */
+export function renderCardLayer(canvas: HTMLCanvasElement, options: CardOptions, layer: "art" | "ink" | number): boolean {
+  const geo = cardGeometry(options.design, options.shape, !!options.credit);
+  canvas.width = WIDTH; canvas.height = geo.height;
+  const g = canvas.getContext("2d");
+  if (!g) return false;
+  if (layer === "ink") return paintInk(g, { ...options, credit: undefined }, geo);
+  if (layer === "art") {
+    g.fillStyle = backgroundOf(options.design); g.fillRect(0, 0, WIDTH, geo.height);
+    g.save(); drawArt(g, options.design, geo.artHeight); g.restore();
+    return true;
+  }
+  const slot = photoLayout(options.design, geo.artHeight)?.slots[layer];
+  if (!Number.isInteger(layer) || layer < 0 || !slot || !options.photos?.[layer]) return false;
+  drawSlot(g, slot, options.photos[layer], false);
+  return true;
+}
+
+/** One full-resolution bitmap supplies the preview, download and share attachment. */
+export function renderCard(canvas: HTMLCanvasElement, options: CardOptions): boolean {
+  if (!renderCardLayer(canvas, options, "art")) return false;
+  const geo = cardGeometry(options.design, options.shape, !!options.credit), g = canvas.getContext("2d")!;
+  for (const [i, slot] of (photoLayout(options.design, geo.artHeight)?.slots ?? []).entries()) drawSlot(g, slot, options.photos?.[i]);
+  return paintInk(g, options, geo);
 }

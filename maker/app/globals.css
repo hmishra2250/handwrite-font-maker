@@ -159,3 +159,13 @@ body:has(.card-editor[open]) { overflow: hidden; }
   #card-print { display: grid; place-items: center; height: 100vh; break-inside: avoid; }
   #card-print canvas:not([hidden]) { display: block; width: 100mm; max-height: 178mm; height: auto; print-color-adjust: exact; }
 }
+
+.card-gallery {
+  position: relative; display: flex; gap: 5px; overflow-x: auto; padding: 5px;
+  overscroll-behavior: contain; scrollbar-width: thin;
+}
+.card-gallery .card-choice { flex: 0 0 max(5.6rem, 22%); font-size: .92rem; }
+.card-gallery small { font-weight: normal; }
+.card-gallery.expanded {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); max-height: 48dvh;
+}

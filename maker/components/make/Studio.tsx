@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CARDS } from "@/lib/cards/options";
+import { availableDesign, CARDS, type Design } from "@/lib/cards/options";
 import { BASIC } from "@/lib/studio/chars";
 import { warmUp } from "@/lib/studio/client";
 import { outcome, stopReading } from "@/lib/studio/reading";
@@ -37,9 +37,12 @@ export function Studio() {
   const id = useStudio((s) => s.work?.project.id), at = useReading(), [writing, setWriting] = useState<string[] | null>(null), [ready, setReady] = useState(false);
   const [cardId, setCardId] = useState<string | null>(null), [backRequest, setBackRequest] = useState(0), [cardIntent, setCardIntent] = useState(false);
   const card = useRef<{ id: string; marker: string; url: string; state: Record<string, unknown> } | null>(null), pendingCard = useRef<string | null>(null), intent = useRef(false), previousReading = useRef(at), previousFocus = useRef<HTMLElement | null>(null), closing = useRef(false);
+  const requested = useRef<Design | undefined>(undefined);
+  const [initialDesign, setInitialDesign] = useState<Design>();
   const clearIntent = useCallback(() => { intent.current = false; setCardIntent(false); }, []);
   const requestCard = useCallback((project = now().work?.project.id) => {
     if (!CARDS || !project || card.current || closing.current) return;
+    setInitialDesign(intent.current ? requested.current : undefined);
     pendingCard.current = project;
     previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     clearIntent();
@@ -53,6 +56,8 @@ export function Studio() {
     const entry = new URL(location.href);
     if (entry.searchParams.has("card")) {
       const wantsCard = CARDS && entry.searchParams.get("card") === "1" && !entry.hash;
+      requested.current = wantsCard ? availableDesign(entry.searchParams.get("design")) : undefined;
+      entry.searchParams.delete("design");
       entry.searchParams.delete("card");
       history.replaceState(history.state, "", entry.pathname + entry.search + entry.hash);
       intent.current = wantsCard;
@@ -176,7 +181,7 @@ export function Studio() {
   if (writing) return <><SiteHeader onMake={start} /><Write chars={writing} onDone={done} /></>;
   if (id) {
     const cardOpen = CARDS && cardId === id;
-    return <><Desk onWrite={write} onCard={CARDS ? () => requestCard(id) : undefined} cardOpen={cardOpen} />{cardOpen && <CardComposer key={id} onClose={closeCard} backRequest={backRequest} />}</>;
+    return <><Desk onWrite={write} onCard={CARDS ? () => requestCard(id) : undefined} cardOpen={cardOpen} />{cardOpen && <CardComposer initialDesign={initialDesign} key={id} onClose={closeCard} backRequest={backRequest} />}</>;
   }
   // The start is in the page before the program runs, for search engines and slow connections. If the address names a saved
   // font, it stays hidden until we know whether that one opens (globals.css), so that the start does not flash.

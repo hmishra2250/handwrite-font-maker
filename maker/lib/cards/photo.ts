@@ -1,5 +1,5 @@
-/** Photos for postcards stay in memory and are never passed to handwriting recognition. */
-const MAX_BYTES = 12 * 1024 * 1024, MAX_PIXELS = 16_000_000, LONGEST = 2400;
+/** Photos for cards stay in memory and are never passed to handwriting recognition. */
+const MAX_BYTES = 12 * 1024 * 1024, MAX_PIXELS = 16_000_000, LONGEST = 1440;
 const CHOOSE = "Choose a JPG, PNG or WebP up to 12 MB and 16 MP.";
 const BROKEN = "This photo could not be opened. Try another JPG, PNG or WebP.";
 type Size = { width: number; height: number; type: "image/jpeg" | "image/png" | "image/webp" };
