@@ -1,0 +1,271 @@
+tool,input,picture,person,characters,right_in_the_font,wrong,missing,font_made
+Handwrite Font Maker,plain paper,clean scan,1,76,76,,,yes
+Handwrite Font Maker,plain paper,clean scan,2,76,76,,,yes
+Handwrite Font Maker,plain paper,clean scan,3,76,76,,,yes
+Handwrite Font Maker,plain paper,clean scan,4,76,76,,,yes
+Handwrite Font Maker,plain paper,clean scan,5,76,76,,,yes
+Handwrite Font Maker,plain paper,clean scan,6,76,76,,,yes
+Handwrite Font Maker,plain paper,clean scan,7,76,76,,,yes
+Handwrite Font Maker,plain paper,clean scan,8,76,76,,,yes
+Handwrite Font Maker,plain paper,clean scan,9,76,76,,,yes
+Handwrite Font Maker,plain paper,clean scan,10,76,76,,,yes
+Handwrite Font Maker,plain paper,clean scan,11,76,76,,,yes
+Handwrite Font Maker,plain paper,clean scan,12,76,76,,,yes
+Handwrite Font Maker,plain paper,photo cut to the writing,1,76,76,,,yes
+Handwrite Font Maker,plain paper,photo cut to the writing,2,76,76,,,yes
+Handwrite Font Maker,plain paper,photo cut to the writing,3,76,76,,,yes
+Handwrite Font Maker,plain paper,photo cut to the writing,4,76,76,,,yes
+Handwrite Font Maker,plain paper,photo cut to the writing,5,76,76,,,yes
+Handwrite Font Maker,plain paper,photo cut to the writing,6,76,76,,,yes
+Handwrite Font Maker,plain paper,photo cut to the writing,7,76,76,,,yes
+Handwrite Font Maker,plain paper,photo cut to the writing,8,76,76,,,yes
+Handwrite Font Maker,plain paper,photo cut to the writing,9,76,76,,,yes
+Handwrite Font Maker,plain paper,photo cut to the writing,10,76,76,,,yes
+Handwrite Font Maker,plain paper,photo cut to the writing,11,76,71,afg08,,yes
+Handwrite Font Maker,plain paper,photo cut to the writing,12,76,76,,,yes
+Handwrite Font Maker,plain paper,whole phone photo,1,76,76,,,yes
+Handwrite Font Maker,plain paper,whole phone photo,2,76,76,,,yes
+Handwrite Font Maker,plain paper,whole phone photo,3,76,76,,,yes
+Handwrite Font Maker,plain paper,whole phone photo,4,76,76,,,yes
+Handwrite Font Maker,plain paper,whole phone photo,5,76,76,,,yes
+Handwrite Font Maker,plain paper,whole phone photo,6,76,76,,,yes
+Handwrite Font Maker,plain paper,whole phone photo,7,76,76,,,yes
+Handwrite Font Maker,plain paper,whole phone photo,8,76,76,,,yes
+Handwrite Font Maker,plain paper,whole phone photo,9,76,76,,,yes
+Handwrite Font Maker,plain paper,whole phone photo,10,76,76,,,yes
+Handwrite Font Maker,plain paper,whole phone photo,11,76,74,fg,,yes
+Handwrite Font Maker,plain paper,whole phone photo,12,76,76,,,yes
+InkToType,plain paper,clean scan,1,76,76,,,yes
+InkToType,plain paper,clean scan,2,76,76,,,yes
+InkToType,plain paper,clean scan,3,76,76,,,yes
+InkToType,plain paper,clean scan,4,76,76,,,yes
+InkToType,plain paper,clean scan,5,76,76,,,yes
+InkToType,plain paper,clean scan,6,76,76,,,yes
+InkToType,plain paper,clean scan,7,76,76,,,yes
+InkToType,plain paper,clean scan,8,76,76,,,yes
+InkToType,plain paper,clean scan,9,76,76,,,yes
+InkToType,plain paper,clean scan,10,76,76,,,yes
+InkToType,plain paper,clean scan,11,76,76,,,yes
+InkToType,plain paper,clean scan,12,76,76,,,yes
+InkToType,plain paper,photo cut to the writing,1,76,76,,,yes
+InkToType,plain paper,photo cut to the writing,2,76,0,,,no
+InkToType,plain paper,photo cut to the writing,3,76,0,,,no
+InkToType,plain paper,photo cut to the writing,4,76,0,,,no
+InkToType,plain paper,photo cut to the writing,5,76,0,,,no
+InkToType,plain paper,photo cut to the writing,6,76,0,,,no
+InkToType,plain paper,photo cut to the writing,7,76,76,,,yes
+InkToType,plain paper,photo cut to the writing,8,76,76,,,yes
+InkToType,plain paper,photo cut to the writing,9,76,76,,,yes
+InkToType,plain paper,photo cut to the writing,10,76,76,,,yes
+InkToType,plain paper,photo cut to the writing,11,76,58,abcdefgh01,23456789,yes
+InkToType,plain paper,photo cut to the writing,12,76,32,ABCDEFGHIJKLMNOPQSUVXYZ0123456789.?'-():;&@#,,yes
+InkToType,plain paper,whole phone photo,1,76,0,,,no
+InkToType,plain paper,whole phone photo,2,76,0,,,no
+InkToType,plain paper,whole phone photo,3,76,0,,,no
+InkToType,plain paper,whole phone photo,4,76,0,,,no
+InkToType,plain paper,whole phone photo,5,76,0,,,no
+InkToType,plain paper,whole phone photo,6,76,0,,,no
+InkToType,plain paper,whole phone photo,7,76,0,,,no
+InkToType,plain paper,whole phone photo,8,76,2,"ABCDEFGHIJKLMNOPabcdefghi0123456,!?'""-();&@",QRSTUVWXYZjklmnopqrstuvwxyz789#,yes
+InkToType,plain paper,whole phone photo,9,76,76,,,yes
+InkToType,plain paper,whole phone photo,10,76,0,,,no
+InkToType,plain paper,whole phone photo,11,76,0,,,no
+InkToType,plain paper,whole phone photo,12,76,2,"Aabcdefghijklmnopqrstuvw0123456789,!?'""():;&@#",BCDEFGHIJKLMNOPQRSTUVWXYZxyz,yes
+HandToFont,plain paper,clean scan,1,76,45,"jklmopqrstuvxz012345789,?-()&@",#,yes
+HandToFont,plain paper,clean scan,2,76,47,"klmpqrstuvwxyz1245678,?-()&@",#,yes
+HandToFont,plain paper,clean scan,3,76,73,;@,#,yes
+HandToFont,plain paper,clean scan,4,76,75,,#,yes
+HandToFont,plain paper,clean scan,5,76,70,-()&@,#,yes
+HandToFont,plain paper,clean scan,6,76,75,,#,yes
+HandToFont,plain paper,clean scan,7,76,69,"""-()&@",#,yes
+HandToFont,plain paper,clean scan,8,76,75,,#,yes
+HandToFont,plain paper,clean scan,9,76,73,&@,#,yes
+HandToFont,plain paper,clean scan,10,76,41,"fjklmopqrstuvwxyz12456789,!?-();&@",#,yes
+HandToFont,plain paper,clean scan,11,76,67,"?""-();&@",#,yes
+HandToFont,plain paper,clean scan,12,76,75,,#,yes
+HandToFont,plain paper,photo cut to the writing,1,76,58,"jklmpquvxz013479,",#,yes
+HandToFont,plain paper,photo cut to the writing,2,76,34,WXYabcdefghijkmnpqrtuvwxyz012345678!?-()&,#,yes
+HandToFont,plain paper,photo cut to the writing,3,76,32,"acdefghijklmnopqrstuvwxyz123456789,!-():;&@",#,yes
+HandToFont,plain paper,photo cut to the writing,4,76,13,CEFGHIJKLMNOPQRSTUVWXYZabcdefghjklmnopqstuvwxyz123456789!?'()@,#,yes
+HandToFont,plain paper,photo cut to the writing,5,76,41,abcdefghijklmnoprstuvwxyz145679!&@,#,yes
+HandToFont,plain paper,photo cut to the writing,6,76,56,"0123456789,!?-();&@",#,yes
+HandToFont,plain paper,photo cut to the writing,7,76,73,",""",#,yes
+HandToFont,plain paper,photo cut to the writing,8,76,75,,#,yes
+HandToFont,plain paper,photo cut to the writing,9,76,47,"iklmpqrstuvwxz012567,!?-()&@",#,yes
+HandToFont,plain paper,photo cut to the writing,10,76,47,fjklmnopqrstuvwxyz0123456789,#,yes
+HandToFont,plain paper,photo cut to the writing,11,76,34,"bcdefghijklmnopqrstuvwxyz12345689,!""-();",@#,yes
+HandToFont,plain paper,photo cut to the writing,12,76,6,ACEGHIJKLMNOPQRSTUWXYabcdefgh,"jklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+HandToFont,plain paper,whole phone photo,1,76,20,"ABCDEFGHIJKLMNOPQRSTUVWYZdfhjklmnopqstuwyz2345679,!()&@",#,yes
+HandToFont,plain paper,whole phone photo,2,76,17,"BCEFGIJKLMNOPRTUVWXYZabcdefghjklmnopqstuvwyz12356789,!?()&",#,yes
+HandToFont,plain paper,whole phone photo,3,76,14,"BCDEFGHIJKLMNOPQRSUVWYZabcdfgijklmnqrtuvwxyz01234569?'""-();&@",#,yes
+HandToFont,plain paper,whole phone photo,4,76,20,"IJKLMNOPQRSTUWXYZabcdefghjklmnopqrtuvwxyz02356789,""-(&@",#,yes
+HandToFont,plain paper,whole phone photo,5,76,13,ABCDEFGHIJKLMNOPQRSTUWXYabcdefghijklmnpqrstuvwyz02345689!?()&@,#,yes
+HandToFont,plain paper,whole phone photo,6,76,50,YZabcdefghijklmpqrsuvwxyz,#,yes
+HandToFont,plain paper,whole phone photo,7,76,15,"ABCDEFGHIJKLNOPQRSTUVWXYZabcdfghjlmopqrtuvwxy0146789,!?-()&@",#,yes
+HandToFont,plain paper,whole phone photo,8,76,3,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789,!?'-();&@",#,yes
+HandToFont,plain paper,whole phone photo,9,76,17,"ACDEFGHIJKLMPQSTUVWXYZacdfghjklopqrsvwy0123456789,!?""-()&@",#,yes
+HandToFont,plain paper,whole phone photo,10,76,7,"ABCDEFGHIJKLNOPQRSTUVWXZabcdefghijklmnopqrstuvwxyz0123456789,!?-()&@",#,yes
+HandToFont,plain paper,whole phone photo,11,76,3,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789,!?'-();&@",#,yes
+HandToFont,plain paper,whole phone photo,12,76,3,ABCDEFGHIJLMNOPQRTUVWXYab,"cdefghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,clean scan,1,76,42,"jklmopqrstuvxz012345789.,?'""-();&@",,yes
+SPOE,plain paper,clean scan,2,76,70,-(;&@#,,yes
+SPOE,plain paper,clean scan,3,76,0,ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef,"ghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,clean scan,4,76,0,ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefg,"hijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,clean scan,5,76,69,-();&@#,,yes
+SPOE,plain paper,clean scan,6,76,71,-()&@,,yes
+SPOE,plain paper,clean scan,7,76,69,"""-()&@#",,yes
+SPOE,plain paper,clean scan,8,76,69,"""-()&@#",,yes
+SPOE,plain paper,clean scan,9,76,2,ABCDEFGHIJKLMNOPQRSTUVWXYZabdefghijklm,"opqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,clean scan,10,76,0,ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmn,"opqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,clean scan,11,76,0,ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghi,"jklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,clean scan,12,76,70,-()&@#,,yes
+SPOE,plain paper,photo cut to the writing,1,76,0,ABCDEFGHIJKLMNOPQRSTUVWX,"YZabcdefghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,photo cut to the writing,2,76,0,ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefgh,"ijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,photo cut to the writing,3,76,0,ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijk,"lmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,photo cut to the writing,4,76,0,,,no
+SPOE,plain paper,photo cut to the writing,5,76,0,ABCDEFGHIJKLMNOP,"QRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,photo cut to the writing,6,76,0,ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmn,"opqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,photo cut to the writing,7,76,0,ABCDEFGHIJKLMNOPQRSTUVWXYZab,"cdefghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,photo cut to the writing,8,76,0,ABCDEFGHIJKLMNO,"PQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,photo cut to the writing,9,76,0,ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghi,"jklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,photo cut to the writing,10,76,0,ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrs,"tuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,photo cut to the writing,11,76,0,ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijkl,"mnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,photo cut to the writing,12,76,0,ABCDEFGHIJKLMNOPQRSTUV,"WXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,whole phone photo,1,76,0,A,"BCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,whole phone photo,2,76,1,,"BCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,whole phone photo,3,76,1,AC,"DEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,whole phone photo,4,76,0,A,"BCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,whole phone photo,5,76,0,BCDEFGHIJKLMNOPQ,"ARSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,whole phone photo,6,76,0,,,no
+SPOE,plain paper,whole phone photo,7,76,0,,,no
+SPOE,plain paper,whole phone photo,8,76,0,ABC,"DEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,whole phone photo,9,76,1,AC,"DEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,whole phone photo,10,76,0,A,"BCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,whole phone photo,11,76,0,A,"BCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,!?'""-():;&@#",yes
+SPOE,plain paper,whole phone photo,12,76,0,,,no
+Handwrite Font Maker,its own printed sheet,clean scan,1,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,clean scan,2,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,clean scan,3,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,clean scan,4,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,clean scan,5,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,clean scan,6,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,phone photo of the sheet,1,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,phone photo of the sheet,2,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,phone photo of the sheet,3,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,phone photo of the sheet,4,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,phone photo of the sheet,5,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,phone photo of the sheet,6,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,phone photo of the sheet,7,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,phone photo of the sheet,8,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,phone photo of the sheet,9,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,phone photo of the sheet,10,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,phone photo of the sheet,11,76,76,,,yes
+Handwrite Font Maker,its own printed sheet,phone photo of the sheet,12,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,clean scan,1,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,clean scan,2,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,clean scan,3,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,clean scan,4,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,clean scan,5,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,clean scan,6,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,phone photo of the sheet,1,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,phone photo of the sheet,2,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,phone photo of the sheet,3,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,phone photo of the sheet,4,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,phone photo of the sheet,5,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,phone photo of the sheet,6,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,phone photo of the sheet,7,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,phone photo of the sheet,8,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,phone photo of the sheet,9,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,phone photo of the sheet,10,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,phone photo of the sheet,11,76,76,,,yes
+Handwriting Font Maker,its own printed sheet,phone photo of the sheet,12,76,76,,,yes
+Hedgehox,its own printed sheet,clean scan,1,71,71,,,yes
+Hedgehox,its own printed sheet,clean scan,2,71,71,,,yes
+Hedgehox,its own printed sheet,clean scan,3,71,71,,,yes
+Hedgehox,its own printed sheet,clean scan,4,71,71,,,yes
+Hedgehox,its own printed sheet,clean scan,5,71,71,,,yes
+Hedgehox,its own printed sheet,clean scan,6,71,71,,,yes
+Hedgehox,its own printed sheet,phone photo of the sheet,1,71,71,,,yes
+Hedgehox,its own printed sheet,phone photo of the sheet,2,71,71,,,yes
+Hedgehox,its own printed sheet,phone photo of the sheet,3,71,71,,,yes
+Hedgehox,its own printed sheet,phone photo of the sheet,4,71,71,,,yes
+Hedgehox,its own printed sheet,phone photo of the sheet,5,71,71,,,yes
+Hedgehox,its own printed sheet,phone photo of the sheet,6,71,71,,,yes
+Hedgehox,its own printed sheet,phone photo of the sheet,7,71,71,,,yes
+Hedgehox,its own printed sheet,phone photo of the sheet,8,71,71,,,yes
+Hedgehox,its own printed sheet,phone photo of the sheet,9,71,71,,,yes
+Hedgehox,its own printed sheet,phone photo of the sheet,10,71,71,,,yes
+Hedgehox,its own printed sheet,phone photo of the sheet,11,71,71,,,yes
+Hedgehox,its own printed sheet,phone photo of the sheet,12,71,71,,,yes
+inktype.cc,its own printed sheet,clean scan,1,73,73,,,yes
+inktype.cc,its own printed sheet,clean scan,2,73,73,,,yes
+inktype.cc,its own printed sheet,clean scan,3,73,73,,,yes
+inktype.cc,its own printed sheet,clean scan,4,73,73,,,yes
+inktype.cc,its own printed sheet,clean scan,5,73,73,,,yes
+inktype.cc,its own printed sheet,clean scan,6,73,73,,,yes
+inktype.cc,its own printed sheet,phone photo of the sheet,1,73,73,,,yes
+inktype.cc,its own printed sheet,phone photo of the sheet,2,73,73,,,yes
+inktype.cc,its own printed sheet,phone photo of the sheet,3,73,73,,,yes
+inktype.cc,its own printed sheet,phone photo of the sheet,4,73,73,,,yes
+inktype.cc,its own printed sheet,phone photo of the sheet,5,73,73,,,yes
+inktype.cc,its own printed sheet,phone photo of the sheet,6,73,73,,,yes
+inktype.cc,its own printed sheet,phone photo of the sheet,7,73,73,,,yes
+inktype.cc,its own printed sheet,phone photo of the sheet,8,73,73,,,yes
+inktype.cc,its own printed sheet,phone photo of the sheet,9,73,73,,,yes
+inktype.cc,its own printed sheet,phone photo of the sheet,10,73,73,,,yes
+inktype.cc,its own printed sheet,phone photo of the sheet,11,73,71,gj,,yes
+inktype.cc,its own printed sheet,phone photo of the sheet,12,73,73,,,yes
+Slop Font,its own printed sheet,clean scan,1,62,62,,,yes
+Slop Font,its own printed sheet,clean scan,2,62,62,,,yes
+Slop Font,its own printed sheet,clean scan,3,62,62,,,yes
+Slop Font,its own printed sheet,clean scan,4,62,62,,,yes
+Slop Font,its own printed sheet,clean scan,5,62,62,,,yes
+Slop Font,its own printed sheet,clean scan,6,62,62,,,yes
+Slop Font,its own printed sheet,phone photo of the sheet,1,62,62,,,yes
+Slop Font,its own printed sheet,phone photo of the sheet,2,62,62,,,yes
+Slop Font,its own printed sheet,phone photo of the sheet,3,62,62,,,yes
+Slop Font,its own printed sheet,phone photo of the sheet,4,62,36,,ABCDEFGHIJKLMNOPQRSTUVWXYZ,yes
+Slop Font,its own printed sheet,phone photo of the sheet,5,62,36,,abcdefghijklmnopqrstuvwxyz,yes
+Slop Font,its own printed sheet,phone photo of the sheet,6,62,36,,abcdefghijklmnopqrstuvwxyz,yes
+Slop Font,its own printed sheet,phone photo of the sheet,7,62,62,,,yes
+Slop Font,its own printed sheet,phone photo of the sheet,8,62,52,,0123456789,yes
+Slop Font,its own printed sheet,phone photo of the sheet,9,62,10,,ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz,yes
+Slop Font,its own printed sheet,phone photo of the sheet,10,62,61,m,,yes
+Slop Font,its own printed sheet,phone photo of the sheet,11,62,28,gijpqrwx,ABCDEFGHIJKLMNOPQRSTUVWXYZ,yes
+Slop Font,its own printed sheet,phone photo of the sheet,12,62,52,,0123456789,yes
+handwritingtofont.com,its own printed sheet,clean scan,1,75,74,,.,yes
+handwritingtofont.com,its own printed sheet,clean scan,2,75,73,,.:,yes
+handwritingtofont.com,its own printed sheet,clean scan,3,75,75,,,yes
+handwritingtofont.com,its own printed sheet,clean scan,4,75,73,,.:,yes
+handwritingtofont.com,its own printed sheet,clean scan,5,75,73,,.:,yes
+handwritingtofont.com,its own printed sheet,clean scan,6,75,75,,,yes
+handwritingtofont.com,its own printed sheet,phone photo of the sheet,1,75,0,,,no
+handwritingtofont.com,its own printed sheet,phone photo of the sheet,2,75,72,,.':,yes
+handwritingtofont.com,its own printed sheet,phone photo of the sheet,3,75,0,,,no
+handwritingtofont.com,its own printed sheet,phone photo of the sheet,4,75,73,,.:,yes
+handwritingtofont.com,its own printed sheet,phone photo of the sheet,5,75,73,,.:,yes
+handwritingtofont.com,its own printed sheet,phone photo of the sheet,6,75,45,QRTVWYZ,"0123456789.,!?'""-:;()&@",yes
+handwritingtofont.com,its own printed sheet,phone photo of the sheet,7,75,75,,,yes
+handwritingtofont.com,its own printed sheet,phone photo of the sheet,8,75,47,QRTVW,"0123456789.,!?'""-:;()&@",yes
+handwritingtofont.com,its own printed sheet,phone photo of the sheet,9,75,73,,.',yes
+handwritingtofont.com,its own printed sheet,phone photo of the sheet,10,75,72,,.':,yes
+handwritingtofont.com,its own printed sheet,phone photo of the sheet,11,75,0,,,no
+handwritingtofont.com,its own printed sheet,phone photo of the sheet,12,75,46,qQRTUY,"0123456789.,!?'""-:;()&@",yes
+fonthead.dev,its own printed sheet,clean scan,1,73,73,,,yes
+fonthead.dev,its own printed sheet,clean scan,2,73,73,,,yes
+fonthead.dev,its own printed sheet,clean scan,3,73,72,i,,yes
+fonthead.dev,its own printed sheet,clean scan,4,73,72,I,,yes
+fonthead.dev,its own printed sheet,clean scan,5,73,73,,,yes
+fonthead.dev,its own printed sheet,clean scan,6,73,73,,,yes
+fonthead.dev,its own printed sheet,phone photo of the sheet,1,73,0,,,no
+fonthead.dev,its own printed sheet,phone photo of the sheet,2,73,0,,,no
+fonthead.dev,its own printed sheet,phone photo of the sheet,3,73,0,ABCDEFGHIJKLMNOPQRSTUVWXYZ,"abcdefghijklmnopqrstuvwxyz0123456789.,!?:;'-&@#",yes
+fonthead.dev,its own printed sheet,phone photo of the sheet,4,73,0,,,no
+fonthead.dev,its own printed sheet,phone photo of the sheet,5,73,0,,,no
+fonthead.dev,its own printed sheet,phone photo of the sheet,6,73,73,,,yes
+fonthead.dev,its own printed sheet,phone photo of the sheet,7,73,0,,,no
+fonthead.dev,its own printed sheet,phone photo of the sheet,8,73,0,,,no
+fonthead.dev,its own printed sheet,phone photo of the sheet,9,73,0,,,no
+fonthead.dev,its own printed sheet,phone photo of the sheet,10,73,0,,,no
+fonthead.dev,its own printed sheet,phone photo of the sheet,11,73,73,,,yes
+fonthead.dev,its own printed sheet,phone photo of the sheet,12,73,0,,,no
