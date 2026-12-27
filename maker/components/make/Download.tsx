@@ -43,6 +43,7 @@ export function Download() {
         {apple ? <button className="button w-full" disabled={!!busy} onClick={run("iphone", toIphone)}>{busy ? "Preparing the font" : "Install on this iPhone or iPad"}</button> : <button className="button w-full" disabled={!!busy} onClick={run("ttf", () => saveFont("ttf"))}>{busy === "ttf" ? "Preparing the font" : "Download font"}</button>}
         {failed && <p role="alert" className="mt-2 text-bad">The file could not be made. Try again, or reload the page: your work is saved.</p>}
         <p className="mt-2 text-small text-soft">The font is yours. Use it for anything, also in things you sell.</p>
+        <p className="mt-2 text-small"><Link href="/guides/use-your-handwriting/">Use your font in Canva, Goodnotes, Procreate and other apps</Link>. The paper also has a <strong>Use in Canva</strong> button for transparent words.</p>
       </div>
       <section aria-live="polite">
         <h3 className="font-bold">{done ? "Downloaded. Now install it" : "How to install it"}</h3>

@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isBasic } from "@/lib/studio/chars";
-import { fontsOf, hand } from "@/lib/studio/hand";
+import { fontsOf, hand, readyForCard } from "@/lib/studio/hand";
 import { type as setText, HELLO, useStudio } from "@/lib/studio/store";
 import { once } from "./bits";
+import { Destinations } from "./Destinations";
+import { Labels } from "./Labels";
 import { savePicture, type On } from "./save";
 import { Slider } from "./Slider";
 
@@ -52,7 +54,7 @@ const Some = ({ of }: { of: string[] }) => <><b className="text-ink [word-spacin
 
 /** Ruled paper to type on in the person's own handwriting, and the tools for it. On a phone only the paper stays in view. */
 export function Paper({ onWrite, cardOpen = false }: { onWrite: (chars: string[]) => void; cardOpen?: boolean }) {
-  const { text, project: { letters, off = [] } } = useStudio((s) => s.work!), h = hand.use(), [chosen, setSize] = useState<number>(), [fits, setFits] = useState<number>(), size = chosen ?? fits ?? USUAL, [ink, setInk] = useState<keyof typeof INKS>("violet"), [on, setOn] = useState<On>("lined"), ruled = on === "lined", bare = on === "none", [typed, setTyped] = useState("");
+  const { text, project: { id, letters, off = [] } } = useStudio((s) => s.work!), h = hand.use(), [chosen, setSize] = useState<number>(), [fits, setFits] = useState<number>(), size = chosen ?? fits ?? USUAL, [ink, setInk] = useState<keyof typeof INKS>("violet"), [on, setOn] = useState<On>("lined"), ruled = on === "lined", bare = on === "none", [typed, setTyped] = useState("");
   const { line, style, ruling } = written(size, fontsOf(h), INKS[ink]), column = useRef<HTMLDivElement>(null), shares = useSyncExternalStore(never, canShare, () => false);
   useEffect(() => {
     // The first look at the font must not tear a long word apart on a narrow phone.
@@ -112,6 +114,13 @@ export function Paper({ onWrite, cardOpen = false }: { onWrite: (chars: string[]
           </p>
         )}
       </div>
+      <Destinations imageProblem={!text.trim() ? "Type some words on the paper first." : absent.length ? "Replace the missing characters before saving an image." : ""}
+        picture={async () => {
+          const current = hand.get();
+          if (!readyForCard(current, id) || current.generation !== h.generation) throw new Error("Wait for your handwriting to finish loading.");
+          await savePicture(text, { fonts: fontsOf(current), ink: INKS[ink], on: "none", size, line, wide: column.current!.clientWidth }, false);
+        }} />
+      <Labels />
     </>
   );
 }

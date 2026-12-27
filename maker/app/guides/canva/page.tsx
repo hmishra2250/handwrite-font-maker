@@ -5,7 +5,7 @@ export const metadata = guideMeta("canva");
 export default function Page() {
   return (
     <Guide slug="canva" lead="Canva takes your font if you have Canva Pro, Business, Teams, Education or Nonprofits. On the free plan you cannot upload fonts, but you can add your text as a picture."
-      sources={[["Canva: Upload fonts", "https://www.canva.com/help/upload-fonts/"]]}
+      sources={[["Canva font uploads", "https://www.canva.com/help/upload-fonts/"], ["Canva PDF imports", "https://www.canva.com/help/import-and-edit-pdfs-canva/"]]}
     >
       <h2>Upload the font</h2>
       <ol>
@@ -26,10 +26,12 @@ export default function Page() {
 
       <h2>Without a paid plan</h2>
       <ol>
-        <li>Open your font in this app and type your text on the paper. Below it, choose <strong>No paper</strong> instead of Lined paper.</li>
-        <li>Press <strong>Save as picture</strong>.</li>
+        <li>Open your font in this app and type your text on the paper. Below it, open <strong>Use in Canva</strong>.</li>
+        <li>Press <strong>Save transparent words PNG</strong>. Your paper settings stay the same.</li>
         <li>Upload the picture to your design like any other picture. Only the words are in it, so your background stays visible around them.</li>
       </ol>
+      <h2>Bring a card into Canva</h2>
+      <p>Save the finished card as a PNG and upload it to keep its appearance. Cards also offer an experimental PDF with separate artwork, visible photos and handwriting images. Canva may preserve these pieces when importing the PDF. The handwriting remains pixels. Check the imported result before sharing. The <Link href="/guides/use-your-handwriting/">file guide</Link> explains the choices.</p>
     </Guide>
   );
 }

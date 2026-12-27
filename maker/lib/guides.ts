@@ -14,6 +14,7 @@ export const GUIDES = [
   { slug: "android", name: "Android", title: "Use your handwriting font on Android", says: "Android has no place for your own fonts, but some apps open the font file themselves. Here is which ones do." },
   { slug: "word-and-google-docs", name: "Word and Google Docs", title: "Use your handwriting font in Word and Google Docs", says: "Two settings that make text in Word look written, how to share the file, and a way around for Google Docs." },
   { slug: "canva", name: "Canva", title: "Use your handwriting font in Canva", says: "Which Canva plans let you upload a font, where to upload it, and what works on the free plan." },
+  { slug: "use-your-handwriting", name: "Use it in other apps", title: "Take your handwriting into other apps", says: "Choose a font, transparent words or a finished card for Canva, Goodnotes, Procreate, Figma, Cricut, Word, PowerPoint and Adobe Express." },
   { slug: "cricut", name: "Cricut", title: "Use your handwriting font in Cricut Design Space", says: "Cut your handwriting as one piece, and why a pen draws around the letters instead of writing them." },
 ] as const;
 export type Slug = (typeof GUIDES)[number]["slug"];
