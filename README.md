@@ -12,6 +12,27 @@ Everything happens in your browser. There is no server that sees the photo, no a
 
 Nothing was corrected by hand here. The page is from the [CSAFE Handwriting Database](https://doi.org/10.25380/iastate.10062203) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), cut to its first lines.
 
+## Write a card
+
+Open **Make a card** on the typing sheet, or choose **Write a note** beside a saved font to skip scanning. Type a short message in your own handwriting, check the preview and save a PNG. On devices that support sharing files, Share opens the system share sheet with just that image. **Write another** keeps the design and size, then clears the words, photo and optional credit after confirmation.
+
+- Choose Post (1080 × 1350) or Story (1080 × 1920). The limit is 280 characters. Shorter messages may still need trimming to fit. The editor flags missing characters and never cuts a word to make it fit.
+- Photo postcards accept one JPG, PNG or WebP up to 12 MiB and 16 megapixels. The preview shows the centre crop. Print produces a single card without the optional “Made with” line.
+- Closing the editor or reloading clears the draft. Only the last design used for a save or share is remembered for each font in this browser. Deleting the font clears that preference.
+
+### Choose a release at build time
+
+Run the commands below from `maker/`. Rebuild to change the available features. The default includes Thank you, Just because, Photo postcard and Birthday.
+
+| Build | Available cards |
+|---|---|
+| `npm run build` | Four launch designs |
+| `NEXT_PUBLIC_CARDS=all npm run build` | All eight, including Good luck, Come over, You did it and Family recipe |
+| `NEXT_PUBLIC_CARDS=core npm run build` | Thank you, Just because and Birthday with Post, save and supported sharing |
+| `NEXT_PUBLIC_CARDS=off npm run build` | Font maker only |
+
+Set any of `NEXT_PUBLIC_CARD_PHOTO`, `NEXT_PUBLIC_CARD_PRINT`, `NEXT_PUBLIC_CARD_STORY`, `NEXT_PUBLIC_CARD_CREDIT` or `NEXT_PUBLIC_CARD_REMEMBER` to `off` to omit that feature. Use the same environment when running browser tests. Run `node tools/card-examples.mjs` to regenerate the homepage illustrations and check each design against all six sample fonts, both sizes and both credit settings.
+
 ## How it works
 
 The app knows what the page says, because you copied its lines or typed the text. So it only has to find out which ink is which letter.
