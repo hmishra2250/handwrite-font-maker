@@ -4,7 +4,13 @@ Turns a photo of handwriting into a font (TTF, OTF and WOFF2). Copy six short li
 
 Everything happens in your browser. There is no server that sees the photo, no account and nothing to pay. To check this, open the app, wait a few seconds, switch off the internet and make a font.
 
-**Try it: [handwrite-font-maker.vercel.app](https://handwrite-font-maker.vercel.app)**
+## Use the same handwriting again
+
+Give your font a name. When you see **Saved in this browser**, you can return through **Open saved fonts** on the homepage. Pick a font to edit or use **Write a note** for a fresh card. If storage is unavailable, back up before leaving.
+
+For another browser or device, choose **Save a backup**. Keep the .handwriting file private because it contains the original scans and paper text. Choose **Open saved fonts** and **Open a backup** on the new device. Card drafts stay out of backups. Use TTF for typing in other apps.
+
+[Launch handoff](maker/docs/handoff.md) · [Product scope](maker/docs/card-library.md)
 
 | The start of a scanned page | New words in the font made from it |
 |---|---|

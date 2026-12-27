@@ -2,6 +2,12 @@
 
 A person writes once, then returns for a friend, a family memory or a design project. The promise is a real, portable handwriting font and a finished note someone would send. The product remains free and local. No sign-in, subscription, recipient directory, link tracking or advertising.
 
+## Return without a new scan
+
+- Confirm a successful local save on the font and card screens, including mobile. Show pending and failed saves accurately. Retain naming, edit, delete, undo deletion and multiple projects. Let a returning visitor choose **Open saved fonts** on the home page and start a new card with a saved font.
+- Offer **Save a backup** even if local storage fails. Explain before download that a .handwriting file contains source pages and paper text. Never include card drafts. Keep **Open a backup** visible in an empty library. Handle a damaged file without losing other projects. Preserve both versions on an edit conflict. Starting from a template must keep that choice during restoration.
+- Browser storage is tied to one origin and profile. Keep the first card free of registration. During the pilot ask whether someone tried to use another device, lost a font or abandoned a transfer. Those failures inform whether optional account sync would help. See the [handoff](handoff.md) for the recovery and privacy requirements.
+
 ## Complete collection
 
 24 actual compositions. The default build shows all designs. The 12 starred entries lead discovery. A colour or example change never counts as a new design. The current eight IDs remain stable. Each catalog entry supplies an example, occasion tags, required photo count and artwork. Separate an illustration from any user words. Reserve a quiet writing area on every design.

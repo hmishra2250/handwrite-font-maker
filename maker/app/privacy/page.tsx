@@ -42,11 +42,11 @@ export default function Page() {
       <p>If you upload a download to another service, that service receives the file you choose. A font lets other people type in your handwriting. Share it only with people you trust.</p>
       <h2>How long it stays</h2>
       <p>Your fonts stay until you delete them, with a few exceptions. Safari may clear them if you use it for seven days without coming back to this website. Any browser may clear them when the device runs out of space, and private windows forget everything when you close them.</p>
-      <p>To be safe, choose <strong>Your work as a file</strong> under Download. You can open that file again at any time.</p>
+      <p>Choose <strong>Save a backup</strong> before switching browsers or clearing site data. Keep the .handwriting file private. It contains your editable font, original pages and paper text. To restore it, choose <strong>Open saved fonts</strong> and then <strong>Open a backup</strong>.</p>
 
       <h2>How to delete it</h2>
       <ol>
-        <li>Open <Link href="/make/">Make a font</Link>. Your fonts are listed under “Your fonts in this browser”.</li>
+        <li>Open <Link href="/make/">Make a font</Link>. Your fonts are listed under “Saved fonts”.</li>
         <li>Press <strong>Delete</strong> next to a font. You can bring it back until you close or reload the page. After that it is gone.</li>
       </ol>
       <p>To remove everything at once, delete the data of this website in the settings of your browser.</p>

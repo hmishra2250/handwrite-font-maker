@@ -8,7 +8,8 @@ import { rename, sign, useStudio } from "@/lib/studio/store";
 import { once } from "./bits";
 import { guideFor, stepsFor, SYSTEMS, systemHere, wayHere, type System, type Way } from "./install";
 import { OtherApp } from "./OtherApp";
-import { installOnIphone, saveFamily, saveFont, saveWork } from "./save";
+import { FontBackup } from "./FontBackup";
+import { installOnIphone, saveFamily, saveFont } from "./save";
 
 const never = () => () => {};
 export function Download() {
@@ -41,7 +42,7 @@ export function Download() {
       </div>
       <div>
         {apple ? <button className="button w-full" disabled={!!busy} onClick={run("iphone", toIphone)}>{busy ? "Preparing the font" : "Install on this iPhone or iPad"}</button> : <button className="button w-full" disabled={!!busy} onClick={run("ttf", () => saveFont("ttf"))}>{busy === "ttf" ? "Preparing the font" : "Download font"}</button>}
-        {failed && <p role="alert" className="mt-2 text-bad">The file could not be made. Try again, or reload the page: your work is saved.</p>}
+        {failed && <p role="alert" className="mt-2 text-bad">The file could not be made. Keep this page open and try again.</p>}
         <p className="mt-2 text-small text-soft">The font is yours. Use it for anything, also in things you sell.</p>
         <p className="mt-2 text-small"><Link href="/guides/use-your-handwriting/">Use your font in Canva, Goodnotes, Procreate and other apps</Link>. The paper also has a <strong>Use in Canva</strong> button for transparent words.</p>
       </div>
@@ -59,7 +60,7 @@ export function Download() {
           {other("otf", "OpenType (.otf)", "The most exact curves, for design programs.", () => saveFont("otf"))}
           {other("woff2", "For websites (.woff2)", "Small and quick to load.", () => saveFont("woff2"))}
           {!apple && other("iphone", "For iPhone and iPad (.mobileconfig)", "Send it to the device, for example with AirDrop or by email, and open it there.", toIphone)}
-          {other("work", "Your work as a file", "To keep it safe, or to go on with it on another device.", saveWork)}
+          <li className="border-t border-fine py-2"><FontBackup label="Your work as a file" /><span className="block text-small text-soft">An editable backup for another device.</span></li>
         </ul>
       </section>
     </div>

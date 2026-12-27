@@ -76,6 +76,10 @@ export default function Home() {
           </div>
         </section>
         <div className="mx-auto max-w-6xl px-4 sm:px-8">
+          <div className="mt-5 flex flex-wrap items-center gap-x-4">
+            <Link href="/make/" className="link font-bold">Open saved fonts</Link>
+            <span className="text-small text-soft">Use your handwriting again or open a backup from another device.</span>
+          </div>
           <OtherApp className="mt-6" />
           <section aria-label="Make your font" className="pt-4 pb-16"><HomeSteps /></section>
           <section className="py-12">

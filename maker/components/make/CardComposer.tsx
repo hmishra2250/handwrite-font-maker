@@ -9,6 +9,7 @@ import { NAME, SITE } from "@/lib/site";
 import { hand, readyForCard } from "@/lib/studio/hand";
 import { HELLO, useStudio } from "@/lib/studio/store";
 import { CardPhoto, useCardPhoto } from "./CardPhoto";
+import { FontStatus } from "./FontBackup";
 import { saveFile } from "./save";
 import { useCardImage } from "./useCardImage";
 
@@ -32,7 +33,7 @@ function canShare(file?: File) {
 
 type Props = { initialDesign?: Design; onClose: () => void; backRequest: number };
 export function CardComposer({ initialDesign, onClose, backRequest }: Props) {
-  const { project, text } = useStudio(s => s.work!), saved = useStudio(s => s.saved);
+  const { project, text } = useStudio(s => s.work!);
   const font = hand.use(), ready = readyForCard(font, project.id);
   const dialog = useRef<HTMLDialogElement>(null), confirm = useRef<HTMLDialogElement>(null);
   const lastSave = useRef(-Infinity);
@@ -147,6 +148,7 @@ export function CardComposer({ initialDesign, onClose, backRequest }: Props) {
           </button>
         </div>
         <div className="card-controls">
+          <FontStatus inCard />
           <CardGallery design={design} select={d => { setDesign(d); setDropHint(false); }} />
           {dropHint && <p className="text-small" role="status">{count ? "Drop photos on the preview or choose them below." : "Choose a photo design to add pictures."}</p>}
           {PHOTO && <CardPhoto source={source} count={count} />}
@@ -204,7 +206,7 @@ export function CardComposer({ initialDesign, onClose, backRequest }: Props) {
               {location.origin === SITE && <Copy label="Copy link to the maker" text={SITE + "/make/"} />}
             </div>}
           </div>}
-          <p className="text-small text-soft">{saved === "not-saved" ? "Save a backup of your font before leaving." : "Your font stays in this browser."} Save your card before leaving.</p>
+          <p className="text-small text-soft">Save your image before leaving. Card drafts are temporary.</p>
         </div>
       </div>
       <dialog ref={confirm} aria-labelledby="discard-title" className="card m-auto w-[min(90%,25rem)] rounded-control bg-paper p-6 text-text"

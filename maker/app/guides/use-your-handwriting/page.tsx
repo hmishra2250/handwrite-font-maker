@@ -45,6 +45,6 @@ export default function Page() {
     <p>Custom font upload is available on eligible Premium, Teams and Enterprise plans. Upload the TTF through the font controls or brand font settings, then select it for text. Account administrators may restrict this. Use a transparent PNG as an image if your account cannot upload fonts.</p>
 
     <h2>Keep a copy for later</h2>
-    <p>Your font stays in this browser. Under Download, save <strong>Your work as a file</strong> to keep an editable backup. Keep the TTF too, so another app can use it. A card draft is cleared when you close it or reload. Save the finished image before leaving.</p>
+    <p>Choose <strong>Open saved fonts</strong> on the home page to use the same font again. To change devices, choose <strong>Save a backup</strong>, then <strong>Open a backup</strong> on the new device. Keep that .handwriting file private. It includes your original pages and paper text. Use the TTF for other apps. A card draft is cleared when you close it or reload. Save the finished image before leaving.</p>
   </Guide>;
 }

@@ -11,7 +11,8 @@ import { Download } from "./Download";
 import { Letters } from "./Letters";
 import { Paper } from "./Paper";
 import { useDrop } from "./PhotoInput";
-import { openFile, saveWork } from "./save";
+import { FontStatus } from "./FontBackup";
+import { openFile } from "./save";
 
 const TABS = { letters: "Letters", adjust: "Adjust", download: "Download" } as const;
 type Tab = keyof typeof TABS;
@@ -53,11 +54,10 @@ export function Desk({ onWrite, onCard, cardOpen = false }: { onWrite: (chars: s
       <header className="no-print flex items-center gap-3 border-b border-rule bg-paper px-4 py-2 sm:gap-6 sm:px-6">
         <button className="link shrink-0" onClick={() => openWork(null)}>All fonts</button>
         <input value={name} onChange={(e) => rename(e.target.value)} aria-label="Name of the font" placeholder="Name of the font" maxLength={60} className="min-h-11 min-w-0 flex-1 rounded-[6px] bg-transparent px-2 py-1 text-lead font-bold hover:bg-wash focus:bg-wash" />
-        <span role="status" className="text-small text-soft max-sm:sr-only">{saved === "saved" ? "Saved in this browser" : saved === "saving" ? "Saving" : ""}</span>
         <button className="link shrink-0 disabled:text-soft disabled:no-underline" disabled={!canUndo} onClick={undo}>Undo</button>
         <button className={`button shrink-0 max-lg:hidden ${tab === "download" ? "invisible" : ""}`} onClick={() => (setTab("download"), setTimeout(() => document.getElementById("font-name")?.focus()))}>Download font</button>
       </header>
-      {saved === "not-saved" && <p role="alert" className="no-print border-b border-rule bg-mark/45 px-4 py-1 sm:px-6">This browser could not save your font. <button className="link" onClick={() => void saveWork()}>Save your work as a file</button> before you close this page.</p>}
+      <div className="no-print border-b border-rule bg-wash px-4 sm:px-6"><FontStatus /></div>
       <div className="min-h-0 flex-1 lg:grid lg:grid-cols-[minmax(0,1fr)_28rem] print:block">
         <div className="max-lg:contents lg:flex lg:min-h-0 lg:flex-col print:block">
           {onCard && <div className="no-print border-b border-rule px-4 py-2 sm:px-6"><button id="make-card" className="link" onClick={onCard}>Make a card</button><span className="ml-3 text-small text-soft">A note in your own handwriting</span></div>}

@@ -114,8 +114,8 @@ export function Studio() {
       if (before.letters && outcome.get()?.work === id && id) requestCard(id);
       else clearIntent();
     } else if (id && !at && !writing && !pendingCard.current) {
-      // Importing a project is a regular font operation, not an unfinished card request.
-      clearIntent();
+      // A restored backup can supply the font for the design chosen on the home page.
+      requestCard(id);
     }
   }, [at, id, writing, clearIntent, requestCard]);
   useEffect(() => {

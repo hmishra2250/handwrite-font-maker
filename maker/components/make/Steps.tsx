@@ -1,19 +1,16 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import Link from "@/components/site/Link";
 import { askText, readFile } from "@/lib/studio/reading";
 import { systemHere } from "./install";
 import { OnPhone } from "./OnPhone";
-import { PhotoButton, PhotoButtons, useOurFiles } from "./PhotoInput";
-import { isFinished, openFile } from "./save";
+import { PhotoButton, PhotoButtons } from "./PhotoInput";
 import { SixLines } from "./SixLines";
 
 export const readExample = async () => readFile(await (await fetch("/example.jpg")).blob());
 
 const never = () => () => {};
-const FINISHED = "This is the finished font, which cannot be changed any more. To go on with it, open the file that ends in .handwriting. You get that one under Download, Your work as a file.";
-
 /** Keeps a phone from going dark while someone copies the lines from it, for ten minutes at most. */
 function useAwake() {
   useEffect(() => {
@@ -34,8 +31,8 @@ function useAwake() {
 
 /** All it takes: the lines to copy and the photo button, with the other ways in below. `onAway` runs when something was opened. */
 export function Steps({ onWrite, onAway = () => {} }: { onWrite: () => void; onAway?: () => void }) {
-  const [wrong, setWrong] = useState(""), onFile = (f: File) => (void readFile(f), onAway()), onExample = () => (void readExample(), onAway());
-  const ours = useOurFiles(), android = useSyncExternalStore(never, () => systemHere() === "android", () => false);
+  const onFile = (f: File) => (void readFile(f), onAway()), onExample = () => (void readExample(), onAway());
+  const android = useSyncExternalStore(never, () => systemHere() === "android", () => false);
   useAwake();
   return (
     <ol className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-14">
@@ -57,12 +54,6 @@ export function Steps({ onWrite, onAway = () => {} }: { onWrite: () => void; onA
           <li><Link className="link inline-flex items-center" href="/sheet/">Print a sheet with a box for each letter</Link></li>
           <li><PhotoButton link onFile={(f) => (askText(f), onAway())}>Use a page you have already written</PhotoButton><span className="-mt-1 mb-1 block text-small text-soft">You take a photo of it and type what it says. Its first three lines are enough.</span></li>
           <li><button className="link" onClick={onExample}>Try it with an example photo</button></li>
-          <li>
-            <label className="link inline-flex cursor-pointer items-center focus-within:outline-3">Open a font you saved as a file
-              <input type="file" accept={ours} className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setWrong((await openFile(f)) ? "" : isFinished(f) ? FINISHED : "This is not a file saved from here. Choose one that ends in .handwriting."); }} />
-            </label>
-            {wrong && <p key={wrong} ref={(p) => void p?.scrollIntoView({ block: "center" })} role="alert" className="text-bad">{wrong}</p>}
-          </li>
         </ul>
       </li>
     </ol>
