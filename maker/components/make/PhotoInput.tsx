@@ -43,12 +43,13 @@ export function PhotoButtons({ onFile }: { onFile: (f: File) => void }) {
 }
 
 /** Lets a picture be dropped or pasted anywhere on the page. Gives back whether something is being dragged over it. */
-export function useDrop(onFile: (f: File) => void): boolean {
+export function useDrop(onFile: (f: File) => void, enabled = true): boolean {
   const [over, setOver] = useState(false), latest = useRef(onFile);
   useEffect(() => {
     latest.current = onFile;
   });
   useEffect(() => {
+    if (!enabled) return;
     let depth = 0;
     const has = (e: DragEvent) => !!e.dataTransfer?.types.includes("Files"), take = (list?: FileList | null) => [...(list ?? [])].find((f) => /^image\/|pdf$/.test(f.type) || /\.(heic|heif)$/i.test(f.name));
     const on = {
@@ -74,6 +75,6 @@ export function useDrop(onFile: (f: File) => void): boolean {
     const all = Object.entries(on) as [string, EventListener][];
     all.forEach(([t, l]) => window.addEventListener(t, l));
     return () => all.forEach(([t, l]) => window.removeEventListener(t, l));
-  }, []);
-  return over;
+  }, [enabled]);
+  return enabled && over;
 }

@@ -4,6 +4,7 @@ import { HomeSteps } from "@/components/site/HomeSteps";
 import { OtherApp } from "@/components/make/OtherApp";
 import Link from "@/components/site/Link";
 import { TryIt } from "@/components/site/TryIt";
+import { CARDS, choices, designs } from "@/lib/cards/options";
 import { NEAT, ONE_LINE } from "@/lib/hands";
 import { COPY_LINES } from "@/lib/lines";
 import { share, SIX } from "@/lib/results";
@@ -70,6 +71,19 @@ export default function Home() {
             <p className="mt-2 mb-8 max-w-2xl">Six people’s handwriting, made into fonts with this tool from the characters of the six lines. Type anything.</p>
             <TryIt />
           </section>
+          {CARDS && <section className="border-t border-rule py-12" aria-labelledby="card-examples">
+            <h2 className="text-large" id="card-examples">What will you write first?</h2>
+            <p className="mt-2 max-w-2xl">Make a card in your own handwriting, then save it as a picture. Your saved font is ready for the next note in this browser.</p>
+            <div className={`my-7 grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-6 ${choices.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
+              {choices.map(d => <figure key={d}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- fixed local examples in a static export */}
+                <img src={`/cards/${d}.webp`} alt={designs[d].example} width={432} height={540} loading="lazy" className="w-full rounded-sm shadow-md" />
+                <figcaption className="mt-2 font-bold">{designs[d].title}</figcaption>
+              </figure>)}
+            </div>
+            <Link className="button" href="/make/?card=1">Make a card in my handwriting</Link>
+            <p className="mt-2 text-small text-soft">Start a new message in the maker. The examples use a sample handwriting.</p>
+          </section>}
           <section className="py-12">
             <h2 className="text-large">What the font does</h2>
             <dl className="mt-8">

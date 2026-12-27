@@ -243,4 +243,3 @@ export function flatten(corners: [number, number][], photoW: number, photoH: num
   const r = clamp(known ?? tall, 1, 4), [w, h] = ratio < 1 ? [1000 / r, 1000] : [1000, 1000 / r];
   return { toPhoto: fourPoints([[0, 0], [w, 0], [w, h], [0, h]], corners), w, h };
 }
-

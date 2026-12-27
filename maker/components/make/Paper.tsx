@@ -51,7 +51,7 @@ const never = () => () => {}, canShare = () => matchMedia("(pointer: coarse)").m
 const Some = ({ of }: { of: string[] }) => <><b className="text-ink [word-spacing:.3em]">{(of.length > 8 ? of.slice(0, 7) : of).join(" ")}</b>{of.length > 8 && ` and ${of.length - 7} more`}</>;
 
 /** Ruled paper to type on in the person's own handwriting, and the tools for it. On a phone only the paper stays in view. */
-export function Paper({ onWrite }: { onWrite: (chars: string[]) => void }) {
+export function Paper({ onWrite, cardOpen = false }: { onWrite: (chars: string[]) => void; cardOpen?: boolean }) {
   const { text, project: { letters, off = [] } } = useStudio((s) => s.work!), h = hand.use(), [chosen, setSize] = useState<number>(), [fits, setFits] = useState<number>(), size = chosen ?? fits ?? USUAL, [ink, setInk] = useState<keyof typeof INKS>("violet"), [on, setOn] = useState<On>("lined"), ruled = on === "lined", bare = on === "none", [typed, setTyped] = useState("");
   const { line, style, ruling } = written(size, fontsOf(h), INKS[ink]), column = useRef<HTMLDivElement>(null), shares = useSyncExternalStore(never, canShare, () => false);
   useEffect(() => {
@@ -83,7 +83,7 @@ export function Paper({ onWrite }: { onWrite: (chars: string[]) => void }) {
         </div>
         {h.broken && <p className="absolute inset-x-4 bottom-4 rounded-control bg-mark p-3 text-center">The last change could not be shown. Undo it, or reload the page: your work is saved.</p>}
       </section>
-      <Printed text={text} ruled={ruled} {...written(size * 0.6, fontsOf(h), INKS[ink === "white" ? "black" : ink])} />
+      {!cardOpen && <Printed text={text} ruled={ruled} {...written(size * 0.6, fontsOf(h), INKS[ink === "white" ? "black" : ink])} />}
       <div className="no-print flex flex-wrap items-center gap-x-4 gap-y-1 border-rule bg-paper px-4 py-1.5 sm:px-6 lg:border-t">
         <label className="flex items-center gap-2"><span className="sr-only">Sample text</span>
           <select value="" onChange={(e) => sample(Number(e.target.value))} className="field h-11 w-34 py-0">

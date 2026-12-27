@@ -17,10 +17,10 @@ const TABS = { letters: "Letters", adjust: "Adjust", download: "Download" } as c
 type Tab = keyof typeof TABS;
 
 /** The finished font: type with it on the left, change it on the right. */
-export function Desk({ onWrite }: { onWrite: (chars: string[]) => void }) {
+export function Desk({ onWrite, onCard, cardOpen = false }: { onWrite: (chars: string[]) => void; onCard?: () => void; cardOpen?: boolean }) {
   const name = useStudio((s) => s.work!.project.name), saved = useStudio((s) => s.saved), canUndo = useStudio((s) => s.canUndo), work = useStudio((s) => s.work)!, { used } = hand.use(), [tab, setTab] = useState<Tab>("letters"), tabs = useRef<HTMLDivElement>(null), panel = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null);
   const check = work.project.letters.filter((l) => used[l.ch]?.[0] === l.id && doubtful(l, work.seen)).length;
-  useDrop((f) => void (f.name.endsWith(".handwriting") ? openFile(f) : readFile(f)));
+  useDrop((f) => void (f.name.endsWith(".handwriting") ? openFile(f) : readFile(f)), !cardOpen);
   // Tells people who cannot see the page that the photo has become a font.
   useEffect(() => title.current!.focus({ preventScroll: true }), []);
   useEffect(() => {
@@ -34,11 +34,12 @@ export function Desk({ onWrite }: { onWrite: (chars: string[]) => void }) {
     if (panel.current!.getBoundingClientRect().top < tabs.current!.getBoundingClientRect().bottom - 1) panel.current!.scrollIntoView();
   }, [tab]);
   useEffect(() => {
+    if (cardOpen) return;
     // Text boxes have an undo of their own.
     const key = (e: KeyboardEvent) => e.key?.toLowerCase() === "z" && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.defaultPrevented && !document.querySelector("dialog[open]") && !(e.target as Element).matches("textarea, input:not([type=range], [type=checkbox], [type=radio])") && (e.preventDefault(), undo());
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, []);
+  }, [cardOpen]);
   const turn = (e: React.KeyboardEvent) => {
     const all = Object.keys(TABS) as Tab[], by = { ArrowRight: 1, ArrowLeft: 2 }[e.key];
     if (!by) return;
@@ -47,7 +48,7 @@ export function Desk({ onWrite }: { onWrite: (chars: string[]) => void }) {
     document.getElementById(`tab-${next}`)!.focus();
   };
   return (
-    <div className="desk flex min-h-svh flex-col lg:h-svh print:min-h-0">
+    <div inert={cardOpen} aria-hidden={cardOpen || undefined} className={`desk flex min-h-svh flex-col lg:h-svh print:min-h-0 ${cardOpen ? "no-print" : ""}`}>
       <h1 ref={title} tabIndex={-1} className="no-print sr-only">Your font is ready to type with</h1>
       <header className="no-print flex items-center gap-3 border-b border-rule bg-paper px-4 py-2 sm:gap-6 sm:px-6">
         <button className="link shrink-0" onClick={() => openWork(null)}>All fonts</button>
@@ -58,7 +59,10 @@ export function Desk({ onWrite }: { onWrite: (chars: string[]) => void }) {
       </header>
       {saved === "not-saved" && <p role="alert" className="no-print border-b border-rule bg-mark/45 px-4 py-1 sm:px-6">This browser could not save your font. <button className="link" onClick={() => void saveWork()}>Save your work as a file</button> before you close this page.</p>}
       <div className="min-h-0 flex-1 lg:grid lg:grid-cols-[minmax(0,1fr)_28rem] print:block">
-        <div className="max-lg:contents lg:flex lg:min-h-0 lg:flex-col print:block"><Paper onWrite={onWrite} /></div>
+        <div className="max-lg:contents lg:flex lg:min-h-0 lg:flex-col print:block">
+          {onCard && <div className="no-print border-b border-rule px-4 py-2 sm:px-6"><button id="make-card" className="link" onClick={onCard}>Make a card</button><span className="ml-3 text-small text-soft">A note in your own handwriting</span></div>}
+          <Paper onWrite={onWrite} cardOpen={cardOpen} />
+        </div>
         <aside aria-label="Change your font" className="no-print flex min-h-0 flex-col border-rule bg-paper lg:border-l">
           <div ref={tabs} role="tablist" aria-label="Change your font" onKeyDown={turn} className="grid grid-cols-3 border-b border-rule bg-paper max-lg:sticky max-lg:top-[36svh] max-lg:z-10 max-lg:border-t">
             {(Object.keys(TABS) as Tab[]).map((t) => (
