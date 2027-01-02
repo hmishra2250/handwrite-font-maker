@@ -61,7 +61,12 @@
   strong { font-weight: 700; }
   h1, h2, h3 { font-weight: 700; text-wrap: balance; }
   p { text-wrap: pretty; }
+  /* On the paper of the app the ink may be white, so the hint there keeps the colour of the ink. */
+  .field::placeholder { color: var(--color-soft); opacity: 1; }
+  .paper-text::placeholder { opacity: .8; }
 }
+/* On small and zoomed screens the paper and the tabs stay on top. What has the focus must not hide behind them. */
+@media (max-width: 1023px) { html:has(.desk) { scroll-padding-top: calc(36svh + 3.5rem); } }
 
 @layer components {
   /* The ruling. --drop moves it so that text of a given size stands on the strong lines. */
@@ -87,7 +92,7 @@
   .field { border-radius: 6px; background: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-soft); padding: .5rem .75rem; min-height: 2.5rem; }
   .field:focus { outline: 3px solid var(--color-ink); outline-offset: 0; box-shadow: none; }
   /* The same text twice: the box people type in and the copy that gives it its height must break lines in the same places. */
-  .paper-text { white-space: pre-wrap; overflow-wrap: break-word; padding: 0; margin: 0; border: 0; font-feature-settings: "calt", "kern", "liga"; }
+  .paper-text { white-space: pre-wrap; overflow-wrap: anywhere; padding: 0; margin: 0; border: 0; font-feature-settings: "calt", "kern", "liga"; }
   /* The headline writes itself, line after line. */
   .written span { display: inline-block; animation: written 1s cubic-bezier(.4, .1, .6, .9) both; }
   .written span + span { animation-delay: .9s; animation-duration: .6s; }
@@ -110,6 +115,30 @@
 @media print {
   .no-print { display: none !important; }
   .desk, .paper-half { display: block; height: auto; position: static; }
+}
+/* Safari puts something fixed on a page only once, and where the window was scrolled to. There the ruling belongs to the text. */
+@media print {
+  @supports (font: -apple-system-body) {
+    .ruled-pages { display: none; }
+    .ruled-text {
+      min-height: 250mm; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      background-image:
+        linear-gradient(90deg, transparent 64px, var(--color-margin) 64px, var(--color-margin) 65px, transparent 65px),
+        linear-gradient(var(--color-rule) 1px, transparent 1px),
+        linear-gradient(90deg, var(--color-rule) 1px, transparent 1px),
+        linear-gradient(var(--color-fine) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px, 32px 8px;
+      background-position: 0 0, 0 var(--drop), 0 var(--drop), 0 var(--drop);
+    }
+  }
+}
+/* Windows high contrast and the like take every background and shadow away. What they said is then said with lines. */
+@media (forced-colors: active) {
+  .button, .field, .card-choice, [role="tabpanel"] li button { border: 1px solid ButtonBorder; }
+  [role="tab"][aria-selected="true"], .card-choice:has(:checked), .peer:checked + span { outline: 3px solid Highlight; outline-offset: -3px; }
+  .peer + span, [data-pad], [data-pad] * { forced-color-adjust: none; }
+  input[type="range"]::-webkit-slider-runnable-track { background: CanvasText; }
+  input[type="range"]::-moz-range-track { background: CanvasText; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

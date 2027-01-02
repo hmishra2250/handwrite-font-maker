@@ -119,6 +119,15 @@ describe("buildSpec", () => {
     expect(box(now).y - box(was).y).toBeGreaterThan(30);
   });
 
+  it("does what the sliders for spacing, words and slant say", () => {
+    const set = (settings: Partial<typeof DEFAULTS>) => quick("nl ", project(everyone, { settings: { ...DEFAULTS, ...settings } })), plain = set({});
+    expect(glyphOf(set({ spacing: 60 }), "n")!.advance - glyphOf(plain, "n")!.advance).toBe(60);
+    expect(glyphOf(set({ wordSpace: 2 }), " ")!.advance).toBeGreaterThan(1.5 * glyphOf(plain, " ")!.advance);
+    // How far the top of an l lies to the right of its foot.
+    const lean = (spec: FontSpec) => { const all = glyphOf(spec, "l")!.outline.flatMap((c) => c.flat()), { y, h } = box(glyphOf(spec, "l")!), mid = (v: Vec[]) => v.reduce((s, p) => s + p[0], 0) / v.length; return mid(all.filter((p) => p[1] > y + 0.9 * h)) - mid(all.filter((p) => p[1] < y + 0.5 * h && p[1] > y + 0.2 * h)); };
+    expect(lean(set({ slant: 12 })) - lean(plain)).toBeGreaterThan(40);
+    expect(lean(set({ slant: -12 })) - lean(plain)).toBeLessThan(-40);
+  });
   it("leans letters without moving them off the line", () => {
     const lean = quick("l", project(everyone, { settings: { ...DEFAULTS, slant: 12 } })), was = quick("l", project(everyone));
     const l = box(glyphOf(lean, "l")!), o = box(glyphOf(was, "l")!);

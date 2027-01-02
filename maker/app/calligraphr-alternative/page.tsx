@@ -55,7 +55,7 @@ export default function Page() {
       <p>Both give you standard font files. They belong to you, and you may use them for things you sell. Fonts from either tool work in the same programs, so our <Link href="/guides/">guides</Link> to installing and using them fit both. Neither works in Google Docs, which takes no fonts of your own.</p>
 
       <h2>How we compared</h2>
-      <p>We make this tool, so read Calligraphr’s own pages too. On {checkedOn} we read what they say about <a href="https://www.calligraphr.com/en/pricing/">prices</a>, <a href="https://www.calligraphr.com/en/features/">features</a> and <a href="https://www.calligraphr.com/en/docs/faq/">common questions</a>. We compared what each tool offers. We did not judge how the finished fonts look.</p>
+      <p>We make this tool and have no connection with Calligraphr, so read its own pages too. On {checkedOn} we read what they say about <a href="https://www.calligraphr.com/en/pricing/">prices</a>, <a href="https://www.calligraphr.com/en/features/">features</a> and <a href="https://www.calligraphr.com/en/docs/faq/">common questions</a>. We compared what each tool offers. We did not judge how the finished fonts look.</p>
       <p>Is something here wrong or out of date? <a href={`${CODE}/issues`}>Tell us on GitHub</a>.</p>
     </TextPage>
   );

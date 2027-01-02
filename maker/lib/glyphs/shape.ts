@@ -1,3 +1,4 @@
+import { FillRule, intersectD } from "clipper2-ts";
 import { inkToOutline } from "../font/outline";
 import { clean } from "../pen";
 import { area, bounds, penWidth } from "../pen/geom";
@@ -77,4 +78,22 @@ export function resized(s: Shape, k: number, pen: number): Shape {
 export function stretched(s: Shape, width: number): Shape {
   const { x, w, h } = boxOf(s), end = Math.min(h, w * 0.3, width * 0.3), k = (width - 2 * end) / (w - 2 * end);
   return change(s, `w${width}`, ([px, py]) => { const d = px - x; return [x + (d < end ? d : d > w - end ? d - w + width : end + (d - end) * k), py]; });
+}
+
+/** What lies below a level line. */
+export function clipped(s: Shape, top: number): Shape {
+  const key = short(`${s.key} below ${Math.round(top)}`);
+  return made(key, () => {
+    const { x, y, w } = boxOf(s), toD = (r: Vec[]) => r.map(([x, y]) => ({ x, y })), frame: Vec[] = [[x - 9, y - 9], [x + w + 9, y - 9], [x + w + 9, top], [x - 9, top]];
+    return shapeOf(clean(intersectD(s.ink.map(toD), [toD(frame)], FillRule.NonZero, 2).map((r) => r.map((p): Vec => [p.x, p.y]))), key);
+  });
+}
+
+/** A stroke that runs up or down, turned until both of its ends are equally high. */
+export function levelled(s: Shape): Shape {
+  const { x, w } = boxOf(s), at = (from: number, to: number) => {
+    const ys = s.ink.flat().filter((p) => p[0] >= x + w * from && p[0] <= x + w * to).map((p) => p[1]);
+    return (Math.min(...ys) + Math.max(...ys)) / 2;
+  }, rise = (at(0.8, 1) - at(0, 0.2)) / (w * 0.8);
+  return Number.isFinite(rise) && Math.abs(rise) > 0.03 ? change(s, `level ${rise.toFixed(3)}`, ([px, py]) => [px, py - rise * (px - x - w / 2)]) : s;
 }

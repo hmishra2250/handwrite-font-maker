@@ -14,4 +14,5 @@ const row = (text: string, seen: [string, number][]) => {
 test("two letters of the alphabet that changed places change back", () => expect(row("E F G H", [["E", 0.9], ["G", 0.95], ["F", 0.95], ["H", 0.9]])).toBe("E1 G2 F3 H4"));
 test("a wrong letter goes when there is a better writing of its character", () => expect(row("d o d", [["d", 0.9], ["o", 0.9], ["s", 0.95]])).toBe("d1 o2"));
 test("an unusual letter stays, but the app asks", () => expect(row("C a t", [["l", 0.95], ["a", 0.9], ["t", 0.9]])).toBe("C1? a2 t3"));
-test("nothing happens while the reader is not certain", () => expect(row("E F G", [["E", 0.9], ["G", 0.6], ["F", 0.6]])).toBe("E1 F2 G3"));
+test("nothing happens while the reader is not certain", () => expect(row("E F G", [["E", 0.9], ["G", 0.6], ["G", 0.6]])).toBe("E1 F2 G3"));
+test("two neighbours that each look more like the other change places, and the app asks", () => expect(row("T U V W", [["T", 0.9], ["V", 0.6], ["U", 0.6], ["W", 0.9]])).toBe("T1 V2? U3? W4"));

@@ -1,7 +1,7 @@
 import type { Vec } from "../types";
 import type { Kit } from "./kit";
 import { NOT_ABOVE } from "./measure";
-import { beside, boxOf, mirrored, place, put, resized, stretched, turned, type Shape } from "./shape";
+import { beside, boxOf, levelled, mirrored, place, put, resized, stretched, turned, type Shape } from "./shape";
 
 /** An accent with its near edge at y = 0 and its middle at x = 0. `joined` ones grow out of the letter. */
 type Mark = { side: "top" | "bottom"; shape: Shape; joined?: boolean };
@@ -40,7 +40,8 @@ function fromOwn(code: string, kit: Kit): Shape | undefined {
       const w = boxOf(kit.dot).w / 2, apart = Math.max(64 * unit, w + kit.pen * 0.45);
       return beside(place(kit.dot, { x: -apart, y: 0 }), place(kit.dot, { x: apart, y: Math.round(kit.pen * 0.1) }));
     }
-    case "\u0304": return stretched(kit.dash, 230 * unit);
+    // A hyphen may slope, but a sloping line over a letter is another accent.
+    case "\u0304": return stretched(levelled(kit.dash), 230 * unit);
     case "\u0303": { const wave = kit.own("~"); return wave && resized(wave, (250 * unit) / boxOf(wave).w, kit.pen); }
     case "\u0326": { const comma = kit.own(","); return comma && resized(comma, Math.min(1, (120 * unit) / boxOf(comma).h), kit.pen * 0.9); }
     case "\u0312": { const comma = kit.own(","); return comma && turned(resized(comma, Math.min(1, (120 * unit) / boxOf(comma).h), kit.pen * 0.9)); }

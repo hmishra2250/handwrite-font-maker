@@ -7,3 +7,6 @@ playwright-report/
 next-env.d.ts
 *.tsbuildinfo
 .env*
+
+# Collections of handwriting for the tools, such as ujipenchars2.txt
+.data/

@@ -35,7 +35,8 @@ export function read(letters: Letter[], styles: Styles): Hand | null {
   // How high the letters reach gives their size well enough to see which way each is written. Whole letters then give it better.
   const rough = overall(use.map((l, i) => [l.ch, (ends[i].top - floor) / usual[i].y1])), near = use.flatMap((l, i): Known[] => {
     const at = few(spine(l.ink, pens[i]), 64).map((v, k) => (k % 2 ? v - floor : v) / rough), fits = styles.ways.get(l.ch)!.map((way) => ({ way, ...stretchOnto(way.at, at) })), best = fits.reduce((a, b) => (b.miss < a.miss ? b : a));
-    return best.miss > ODD ? [] : [{ ch: l.ch, at, ...best }];
+    // The centre line of a round dot can shrink to nothing, and then there is no distance at all.
+    return !(best.miss <= ODD) ? [] : [{ ch: l.ch, at, ...best }];
   });
   const more = overall(near.map((k) => [k.ch, k.s.high / styles.usual.high])), size = rough * more, wide = more * styles.usual.wide, high = more * styles.usual.high;
   const known = near.map((k) => ({ ...k, at: k.at.map((v) => v / more), s: { wide: k.s.wide / wide, lean: k.s.lean / wide, rise: k.s.rise / high, high: k.s.high / high } }));
@@ -73,7 +74,8 @@ const PULL: Record<string, number> = { k: 0.45, p: 0.35, s: 0.4, v: 0.2, w: 0.45
 /** The usual letter bent towards the person's own twin of it: their X is much like their x. */
 function likeTwin(ch: string, usual: Way, { known }: Hand, styles: Styles): Way {
   const low = ch.toLowerCase(), pull = PULL[low], twin = known.filter((k) => k.ch !== ch && k.ch.toLowerCase() === low).sort((a, b) => a.miss - b.miss)[0];
-  if (!pull || !twin) return usual;
+  // The arms of a K reach as high as its stem. A k bent towards it would be one.
+  if (!pull || !twin || ch === "k") return usual;
   const mine = boxOf(twin.at), fits = styles.ways.get(ch)!.filter((w) => w.habit === usual.habit).map((way) => {
     const b = boxOf(way.at), s = { wide: (b.x1 - b.x0) / (mine.x1 - mine.x0), lean: 0, rise: 0, high: (b.y1 - b.y0) / (mine.y1 - mine.y0) }, big = stretched(twin.at, s), lay = stretchOnto(big, way.at);
     return { way, ...bend(way.at, way.stroke, stretched(big, lay.s, lay.dx, lay.dy)) };
@@ -87,6 +89,18 @@ function likeTwin(ch: string, usual: Way, { known }: Hand, styles: Styles): Way 
 function level(ch: string, at: Cloud): Cloud {
   const { y0, y1 } = boxOf(at), k = /[A-Z0-9]/.test(ch) ? clamp(y1 - y0, 540, 690) / (y1 - y0) : 1;
   return at.map((v, i) => (i % 2 ? k * v : v));
+}
+
+/** Capitals and digits are at least this high next to the person's b, d, h, k and l, or next to their small letters. */
+const NEXT_TO = { tall: 0.82, small: 1.39 };
+/**
+ * From small letters alone the capitals come out too low, because small letters vary more in height than capitals do.
+ * Someone who wrote no capital and no digit gets them as high as most people write them next to such small letters.
+ */
+function raise(letters: Letter[], heights: number[]): number {
+  const own = letters.filter((l) => l.source !== "suggested" && l.ink.length), high = (chars: string) => median(own.filter((l) => chars.includes(l.ch)).map((l) => { const { y, h } = bounds(l.ink); return y + h; }));
+  if (!heights.length || own.some((l) => /[A-Z0-9]/.test(l.ch))) return 1;
+  return clamp((NEXT_TO.tall * high(TALL) || NEXT_TO.small * high(SMALL) || 0) / median(heights), 1, 1.5);
 }
 
 /** A smooth path through a few points (centripetal Catmull-Rom, which never overshoots between points far apart). */
@@ -113,9 +127,11 @@ export function suggestLetters(letters: Letter[], wanted: string[], styles: Styl
   const hand = read(letters, styles), chars = [...new Set(wanted)].filter((ch) => styles.ways.has(ch));
   if (!hand) return [];
   const { pen, size, floor } = hand, how = stretches(hand, chars, styles);
-  return chars.map((ch, i): Letter => {
-    const { at, stroke } = likeTwin(ch, wayOf(ch, hand, styles), hand, styles), points = stretched(level(ch, at), how[i]), paths: Vec[][] = [];
-    stroke.forEach((k, p) => (paths[k] ??= []).push([points[2 * p] * size, points[2 * p + 1] * size + floor]));
+  const drafts = chars.map((ch, i) => { const { at, stroke } = likeTwin(ch, wayOf(ch, hand, styles), hand, styles); return { ch, stroke, points: stretched(level(ch, at), how[i]) }; });
+  const up = raise(letters, drafts.filter((d) => /[A-Z0-9]/.test(d.ch)).map((d) => { const { y0, y1 } = boxOf(d.points); return (y1 - y0) * size + pen; }));
+  return drafts.map(({ ch, stroke, points }): Letter => {
+    const k = /[A-Z0-9]/.test(ch) ? up : 1, paths: Vec[][] = [];
+    stroke.forEach((s, p) => (paths[s] ??= []).push([points[2 * p] * size * k, points[2 * p + 1] * size * k + floor]));
     const { ink, dx } = strokesToInk(paths.map(through), pen);
     return { id: `suggested-${ch}`, ch, source: "suggested", sure: styles.close.get(ch)!, ink, pen, strokes: paths.map((s) => through(s).map(([x, y]): Vec => [x + dx, y])) };
   });

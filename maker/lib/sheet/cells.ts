@@ -37,7 +37,7 @@ export function lettersOn(flat: Flat, { cells }: SheetPage, name: string): { let
     // Small dots always look paler.
     if (shape.size > 6 * dot && shape.dark < 0.55 * full) flags.push("faint");
     const from = { page: name, box: { x: (set.x0 + b.x) / scale, y: top + line - (b.y + b.h) / scale, w: b.w / scale, h: b.h / scale } };
-    letters.push({ id: `${name}-${c}`, ch: cell.ch, source: "sheet", ink: move(slim, -b.x, 0), sure: flags.includes("touching") ? 0.96 : 0.99, ...(flags.length ? { flags } : {}), from });
+    letters.push({ id: `${name}-${c}`, ch: cell.ch, source: "sheet", ink: move(slim, -b.x, 0), sure: flags.includes("touching") ? 0.96 : flags.length ? 0.99 : 0.9999, ...(flags.length ? { flags } : {}), from });
   });
   return { letters, empty };
 }

@@ -48,12 +48,14 @@ export function CardComposer({ initialDesign, onClose, backRequest }: Props) {
   const photos = useMemo(() => source.photos.slice(0, count), [source.photos, count]);
   const missing = count - photos.filter(Boolean).length;
   const check = checkMessage(words, font.made, project);
-  const problem = composing ? "" : font.broken ? "Your font couldn’t load. Go back and try again." :
-    !ready ? "Preparing your handwriting…" : check.error ||
-    (missing ? count === 1 ? "Choose a photo to finish the card." : `Add ${missing} more to finish your collage.` : "");
-  const valid = !problem && !composing && !source.loading;
+  // Android keyboards send every word as a composition. The words are drawn all the same: only the complaint about a missing character waits.
+  const wrong = font.broken ? "Your font couldn’t load. Go back and try again." :
+    !ready ? "Preparing your handwriting…" : check.error;
+  const problem = composing ? "" : wrong;
+  const unfinished = missing ? count === 1 ? "Choose a photo to finish the card." : `Add ${missing} more to finish your collage.` : "";
+  const drawable = !wrong, valid = drawable && !unfinished && !source.loading;
   const { preview, print, file, error, retry, isCurrent } = useCardImage({
-    id: project.id, design, shape, message: check.message, photos, font, valid,
+    id: project.id, design, shape, message: check.message, photos, font, words: drawable, valid,
     credit: credit ? `Made with ${NAME}` : undefined,
   });
   const result = status?.file === file ? status : undefined;
@@ -124,7 +126,14 @@ export function CardComposer({ initialDesign, onClose, backRequest }: Props) {
   const printable = PRINT && !!file;
   return <>
     <dialog ref={dialog} className="card-editor no-print" aria-labelledby="card-title"
-      onCancel={e => { e.preventDefault(); confirmClose(); }}
+      onCancel={e => { e.preventDefault(); if (e.cancelable) confirmClose(); }}
+      onClose={e => {
+        // After Escape was pressed a few times the browser closes the card without asking. A draft is not lost that way.
+        const el = e.currentTarget;
+        if (e.target !== el || el.open || !el.isConnected) return;
+        setPrompt(undefined);
+        if (dirty) el.showModal(); else onClose();
+      }}
       onDragOver={e => e.preventDefault()}
       onDrop={e => {
         e.preventDefault();
@@ -144,7 +153,7 @@ export function CardComposer({ initialDesign, onClose, backRequest }: Props) {
       <div className="card-workspace">
         <div className="card-preview ruled" data-photo={count ? "" : undefined}>
           <button type="button" aria-label="Edit your message" onClick={() => field.current?.focus()}>
-            <canvas ref={preview} role="img" aria-label={`Card preview · ${designs[design].title}. ${valid && !error ? check.message : ""}`} />
+            <canvas ref={preview} role="img" aria-label={`Card preview · ${designs[design].title}. ${drawable && !error ? check.message : ""}`} />
           </button>
         </div>
         <div className="card-controls">
@@ -167,6 +176,7 @@ export function CardComposer({ initialDesign, onClose, backRequest }: Props) {
             </div>}
             <div id="card-status" role="status" className={`text-small wrap-anywhere ${error || (ready && words && check.error) ? "text-bad" : "text-soft"}`}>
               {problem || error}
+              {!problem && unfinished && <p className="text-soft">{unfinished}</p>}
               {ready && check.inferred && !composing && <p>Made in your style: {check.inferred}</p>}
             </div>
             {retry && <button className="link" onClick={retry}>Retry</button>}
@@ -210,7 +220,8 @@ export function CardComposer({ initialDesign, onClose, backRequest }: Props) {
         </div>
       </div>
       <dialog ref={confirm} aria-labelledby="discard-title" className="card m-auto w-[min(90%,25rem)] rounded-control bg-paper p-6 text-text"
-        onCancel={e => { e.preventDefault(); e.stopPropagation(); setPrompt(undefined); }}>
+        onCancel={e => { e.preventDefault(); e.stopPropagation(); setPrompt(undefined); }}
+        onClose={e => { e.stopPropagation(); if (!e.currentTarget.open) setPrompt(undefined); }}>
         <h2 id="discard-title" className="text-lead">{prompt === "again" && result?.done ? "Saved a copy? Starting another clears this card." : "Discard this card?"}</h2>
         <div className="mt-5 flex flex-wrap items-center gap-5">
           <button className="button" onClick={() => setPrompt(undefined)}>Keep editing</button>

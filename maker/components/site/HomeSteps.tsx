@@ -5,11 +5,12 @@ import { useDrop } from "@/components/make/PhotoInput";
 import { Steps } from "@/components/make/Steps";
 import { warmUp } from "@/lib/studio/client";
 import { readFile } from "@/lib/studio/reading";
+import { openWork } from "@/lib/studio/store";
 import { useEffect } from "react";
 
 /** The two steps on the home page. Choosing a photo goes to the app, where the reading is already under way. */
 export function HomeSteps() {
-  const router = useRouter(), away = () => router.push("/make/"), over = useDrop((f) => (void readFile(f), away()));
+  const router = useRouter(), away = () => router.push("/make/"), over = useDrop((f) => (openWork(null), void readFile(f), away()));
   useEffect(() => {
     router.prefetch("/make/");
     // The reader is small, but having it ready before the photo is chosen saves the wait on a slow line.

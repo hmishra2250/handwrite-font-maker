@@ -2,6 +2,7 @@ import { PDFDocument } from "pdf-lib";
 import { expect, test } from "vitest";
 import { layoutSheet, sheetPdf, sheetSvg, type SheetSet } from "@/lib/sheet";
 import { charColumns, headColumns, packChars, readChars, readHead } from "@/lib/sheet/code";
+import { sheetShapes } from "@/lib/sheet/draw";
 import { AREA } from "@/lib/sheet/layout";
 
 /** The same mistakes every time: a small random number generator. */
@@ -40,6 +41,20 @@ test("the PDF opens with the right pages in the right size", async () => {
   for (const [paper, w, h] of [["a4", 595, 842], ["letter", 612, 792]] as const) {
     const pdf = await PDFDocument.load(sheetPdf(layoutSheet("western"), paper));
     expect(pdf.getPages().map((p) => [Math.round(p.getWidth()), Math.round(p.getHeight())])).toEqual([[w, h], [w, h]]);
+  }
+});
+
+test("the PDF draws every box and mark in its true size, where it was laid out", () => {
+  const [page] = layoutSheet("basic");
+  for (const [paper, w, h] of [["a4", 210, 297], ["letter", 215.9, 279.4]] as const) {
+    const file = Buffer.from(sheetPdf([page], paper)).toString("latin1"), body = /stream\n([\s\S]*?)endstream/.exec(file)![1], [sx, , , sy, x, y] = body.split(" cm")[0].split(" ").map(Number);
+    // Millimetres, with y down. The area with the cells is in the middle of the paper.
+    expect([sx, sy]).toEqual([2.8346, -2.8346]);
+    expect(x / sx).toBeCloseTo((w - AREA.w) / 2, 1);
+    expect(y / sx).toBeGreaterThan(h - 30);
+    const shapes = sheetShapes(page);
+    expect(body.match(/^f$/gm)).toHaveLength(shapes.filter((s) => "d" in s).length);
+    expect(body.match(/ Tj ET$/gm)).toHaveLength(shapes.filter((s) => !("d" in s)).length);
   }
 });
 

@@ -26,7 +26,7 @@ export default function Page() {
       <p>Choosing between tools? Here is <Link href="/calligraphr-alternative/">how this one compares with Calligraphr</Link>.</p>
 
       <h2>Who owns the font</h2>
-      <p>You do. The project claims no rights to the fonts made with it. Use yours for anything, also for things you sell.</p>
+      <p>You do. The project claims no rights to the fonts made with it. Use yours for anything, also for things you sell. If it is somebody else’s handwriting, ask them or their family first. The letters you left out start from averages of an <Link href="#credits">open collection</Link>.</p>
 
       <h2>Source code and problems</h2>
       <p>The <a href={CODE}>source code</a> is on GitHub under the MIT licence. If something does not work, or a guide is out of date, <a href={`${CODE}/issues`}>report it there</a>. Reports are public, so leave out photos that show anything private.</p>
@@ -41,11 +41,11 @@ export default function Page() {
         <dt>Greater Poland handwriting dataset</dt>
         <dd>Scanned forms filled in by 300 people. J. Dzida, Adam Mickiewicz University (2026), <a href="https://zenodo.org/records/23070551">zenodo.org/records/23070551</a>, <CcBy />. One of the networks that read letters and the one that cuts them apart learned from 153 and 160 of these people. For that we changed the data: we removed printed lines and stains, cut out single letters, and put some of them next to each other as words. The letters of these people are not in anybody’s font.</dd>
         <dt>CSAFE Handwriting Database (Version 2)</dt>
-        <dd>Scanned pages by 475 people. Center for Statistics and Applications in Forensic Evidence, Iowa State University (2026), <a href="https://doi.org/10.25380/iastate.10062203">doi.org/10.25380/iastate.10062203</a>, <CcBy />. One of the networks that read letters learned from one page each by 424 of these people. For that we changed the data: we cut out single letters. The others were kept back: we test with their pages, and we show the first lines of three, together with words in fonts made from them.</dd>
+        <dd>Scanned pages by 475 people. A. Crawford, A. Ray, A. Carriquiry, J. Kruse and M. Peterson, Center for Statistics and Applications in Forensic Evidence, Iowa State University (2026), <a href="https://doi.org/10.25380/iastate.10062203">doi.org/10.25380/iastate.10062203</a>, <CcBy />. One of the networks that read letters learned from one page each by 424 of these people. For that we changed the data: we cut out single letters. The others were kept back: we test with their pages, and we show the first lines of two, together with words in fonts made from them.</dd>
         <dt>GNHK (GoodNotes Handwriting Kollection)</dt>
         <dd>687 photos of handwritten notes from Europe, North America, Africa and Asia. A. W. C. Lee, J. Chung and M. Lee (2021), <a href="https://github.com/GoodNotes/GNHK-dataset">github.com/GoodNotes/GNHK-dataset</a>, <CcBy />. One of the networks that read letters learned from 379 of these photos. For that we changed the data: we cut out single letters. We test with others. The letters of these people are not in anybody’s font.</dd>
         <dt>Ink and Identity</dt>
-        <dd>450 photos of handwriting (2025), <a href="https://data.mendeley.com/datasets/2nm9cp89df">data.mendeley.com/datasets/2nm9cp89df</a>, <CcBy />. One of the networks that read letters learned from 347 of these photos. For that we changed the data: we cut out single letters. We test with others. The letters of these people are not in anybody’s font.</dd>
+        <dd>450 photos of handwriting. R. Malode, R. Jadhav, T. Suryvanshi, R. Kadam, G. Shinde, J. Deshmukh, M. Tripathi, G. Kaur, S. J. Mousavirad and G. Tejani (2025), <a href="https://data.mendeley.com/datasets/2nm9cp89df">data.mendeley.com/datasets/2nm9cp89df</a>, <CcBy />. One of the networks that read letters learned from 347 of these photos. For that we changed the data: we cut out single letters. We test with others. The letters of these people are not in anybody’s font.</dd>
         <dt>Alegreya Sans</dt>
         <dd>The typeface of this website, by Juan Pablo del Peral for Huerta Tipográfica, under the <a href="/type/OFL.txt">SIL Open Font License</a>.</dd>
         <dt>clipper2-ts</dt>
@@ -53,10 +53,12 @@ export default function Page() {
         <dt>perfect-freehand</dt>
         <dd>Gives letters written on the screen the shape of a pen stroke. By Steve Ruiz, under the MIT licence.</dd>
         <dt>pdf-lib</dt>
-        <dd>Checks the printed sheet in our tests. By Andrew Dillon, under the MIT licence.</dd>
+        <dd>Makes the PDFs of labels and cards, and checks the printed sheet in our tests. By Andrew Dillon, under the MIT licence.</dd>
         <dt>Next.js, React and Tailwind CSS</dt>
         <dd>The website is built with them. All three are under the MIT licence.</dd>
       </dl>
+      <p>The <a href="/third-party-licences.txt">full licences</a> of all code that this website sends to your browser are in one file.</p>
+      <p>Calligraphr, Canva, Cricut and the other names on this website belong to their owners. This project is not connected with them.</p>
     </TextPage>
   );
 }

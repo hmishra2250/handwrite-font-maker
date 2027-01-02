@@ -26,9 +26,9 @@ export type Page = {
   bits?: Bits;
 };
 /** Something about the photo that a second try could do better. */
-export type Advice = "blurry" | "small" | "faint" | "cut-off" | "crowded";
-export type PageRead = { page: Page; letters: Letter[]; rhythm?: Rhythm; advice: Advice[]; /** Characters of the lines on this page that could not be read. */ missing: string[] };
-export type ReadProblem = "no-writing" | "other-text" | "not-a-picture" | "heic" | "pdf-without-picture" | "too-small" | "corner-missing" | "unclear-sheet" | "empty-sheet";
+export type Advice = "blurry" | "small" | "faint" | "cut-off" | "crowded" | /** A printed sheet in poor light. */ "dark-sheet" | /** A PDF with more pages than could be used. */ "one-of-many";
+export type PageRead = { page: Page; letters: Letter[]; rhythm?: Rhythm; advice: Advice[]; /** Characters of the lines on this page that could not be read. */ missing: string[]; /** The other printed sheets of the same file. */ more?: PageRead[] };
+export type ReadProblem = "no-writing" | "other-text" | /** A text in letters that only the printed sheet can take in. */ "other-letters" | /** A part of the app could not be loaded. */ "offline" | "not-a-picture" | "heic" | "pdf-without-picture" | "too-small" | "corner-missing" | "unclear-sheet" | "empty-sheet";
 
 /** A project on its way to the worker. Without `letters` it means the ones sent last, because copying hundreds of outlines takes time. */
 export type Sent = Omit<Project, "letters"> & { letters?: Letter[] };
@@ -36,7 +36,7 @@ export type Sent = Omit<Project, "letters"> & { letters?: Letter[] };
 export type Asks = {
   read: { ask: { file: Blob; lines: readonly string[]; page: string; /** Read it even if the page seems to say something else. */ anyway?: boolean }; answer: PageRead | { problem: ReadProblem } };
   /** `made` are all characters the font has. `suggested` are the letters made up in the person's style. `used` are the writings in use for each character. */
-  font: { ask: { project: Sent; style?: FontSpec["style"]; format: FontFormat; /** Only these characters, for a quick look while something is being changed. */ text?: string }; answer: { file: Uint8Array<ArrayBuffer>; made: string; suggested: Letter[]; used: Record<string, string[]> } };
+  font: { ask: { project: Sent; style?: FontSpec["style"]; format: FontFormat; /** Only these characters, for a quick look while something is being changed. */ text?: string; /** To be saved: rather none than one without the letters that were to be made up. */ whole?: boolean }; answer: { file: Uint8Array<ArrayBuffer>; made: string; suggested: Letter[]; used: Record<string, string[]> } };
   /** Several files at once: every weight and format in one archive, or a profile that puts the font on an iPhone. */
   pack: { ask: { project: Sent; kind: "family" | "iphone" }; answer: { file: Uint8Array<ArrayBuffer> } };
   /** Traces a letter again from other bits of ink. */
@@ -45,3 +45,6 @@ export type Asks = {
 export type Kind = keyof Asks;
 export type ToWorker = { [K in Kind]: { id: number; kind: K; ask: Asks[K]["ask"] } }[Kind];
 export type FromWorker = { id: number; step: Step } | { id: number; answer: unknown } | { id: number; error: string };
+
+/** The reason to stop a worker that has not shown a sign of life for a long time. */
+export const STUCK = "stuck";

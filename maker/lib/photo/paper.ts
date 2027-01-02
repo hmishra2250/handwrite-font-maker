@@ -1,11 +1,17 @@
-import { clamp } from "../pen/geom";
+import { clamp, median } from "../pen/geom";
 import { extreme, fourPoints, mapF, type Map8, type MapF, type Mat } from "./raster";
 
 /**
  * Where the sheet lies in the photo. `inside` is a small picture, 1 on the sheet, `step` photo pixels per cell.
  * `corners` (top left, top right, bottom right, bottom left) only when all four edges are really in the picture.
  */
-export type Paper = { inside: Map8; step: number; corners?: [number, number][] };
+export type Paper = {
+  inside: Map8; step: number; corners?: [number, number][];
+  /** The part in the best light, before anything in the shade was added. How bright the sheet is shows there. */
+  lit?: Map8;
+  /** Worth a look when something is missing: the sheet with all around it that could be its shaded part, or a smaller sheet that lies on this one. */
+  wider?: Paper; inner?: Paper;
+};
 
 /** Finds the sheet: the big, bright, evenly lit area with straight sides. Falls back on the whole picture. */
 export function findPaper(rgba: ArrayLike<number>, w: number, h: number): Paper {
@@ -15,23 +21,66 @@ export function findPaper(rgba: ArrayLike<number>, w: number, h: number): Paper 
   const light = mapF(r.w, r.h);
   for (let i = 0; i < n; i++) light.d[i] = 0.3 * flat[0].d[i] + 0.59 * flat[1].d[i] + 0.11 * flat[2].d[i];
 
-  let best: { score: number; inside: Map8; corners?: [number, number][] } | null = null;
+  type Found = { score: number; size: number; inside: Map8; corners?: [number, number][] };
+  let best: Found | null = null;
+  const whole: Found[] = [];
   // The sheet and the table differ by an unknown amount, so try several and keep the area that looks most like a sheet:
   // four real edges first, then one that is clearly lighter than what lies around it.
   for (const jump of [1.5, 2.5, 4, 6, 9, 13]) {
     const { label, top } = areas(flat, jump), big = top.filter((t) => t.size > n * 0.03);
-    // A hard shadow can cut a sheet in two, so pairs of areas count as well.
-    const sets = [...big.map((t) => [t]), ...big.flatMap((t, i) => big.slice(i + 1).map((u) => [t, u]))];
+    // A hard shadow can cut a sheet in two, and across its middle even in three, so two or three areas together count as well.
+    const pairs = big.flatMap((t, i) => big.slice(i + 1).map((u) => [t, u])), sets = [...big.map((t) => [t]), ...pairs, ...pairs.flatMap(([t, u]) => big.slice(big.indexOf(u) + 1).map((v) => [t, u, v]))];
     for (const set of sets) {
       if (set.reduce((sum, t) => sum + t.size, 0) < n * 0.1) continue;
       const inside = fillHoles(label, set.map((t) => t.id), r.w, r.h), size = inside.d.reduce((sum, v) => sum + v, 0), quad = fourSides(inside, set.length > 1);
       if (set.length > 1 && !quad?.whole) continue;
       const score = (quad?.whole ? 2 : 0) + lighterThanAround(inside, light) + 0.5 * (quad?.fit ?? 0) + 0.5 * (size / n) - 0.1 * set.length;
-      if (!best || score > best.score) best = { score, inside, corners: quad?.whole ? quad.corners.map(([x, y]): [number, number] => [(x + 0.5) * step, (y + 0.5) * step]) : undefined };
+      const found: Found = { score, size, inside, corners: quad?.whole ? quad.corners : undefined };
+      if (found.corners) whole.push(found);
+      if (!best || score > best.score) best = found;
     }
   }
-  if (!best) return { inside: { w: r.w, h: r.h, d: new Uint8Array(n).fill(1) }, step };
-  return { inside: straighten(best.inside), step, corners: best.corners };
+  if (!best) return wholePhoto(w, h);
+  const asPaper = (f: { inside: Map8; corners?: [number, number][] }): Paper => ({ inside: straighten(f.inside), step, corners: f.corners?.map(([x, y]): [number, number] => [(x + 0.5) * step, (y + 0.5) * step]) });
+  const first = best, more = withShade(flat, first.inside), lit = straighten(first.inside), within = ({ inside: { d } }: Found) => d.reduce((sum, v, i) => sum + (v && first.inside.d[i]), 0);
+  // A sheet on a laptop or a book: the larger thing has four straight edges as well.
+  const inner = whole.filter((f) => f !== first && f.size < 0.8 * first.size && within(f) > 0.95 * f.size).sort((a, b) => b.score - a.score)[0];
+  // Four edges prove that the part in the shade belongs to the sheet. Without them it may be a grey table with all that lies on it,
+  // so it only counts for something small, which is more likely a picture or a patch of light than the sheet.
+  const grown = more.inside !== first.inside, sheet = grown && (more.corners || (!first.corners && first.size < SMALL * n)) ? more : first;
+  return { ...asPaper(sheet), lit, ...(grown && sheet === first && !first.corners ? { wider: { ...asPaper(more), lit } } : {}), ...(inner ? { inner: asPaper(inner) } : {}) };
+}
+/** Below this share of the photo an area without four edges is not taken for the sheet if it can be part of something larger. */
+const SMALL = 0.2;
+
+/**
+ * The sheet with the part that lies in the shade, or that lies in the light when the shaded part was found. Its rim can be
+ * as straight as the edge of a sheet. But a shadow darkens all three colours alike, and seldom to less than a third, while
+ * a table has another colour or is darker still. `corners` if the whole then has the four edges of a sheet.
+ */
+function withShade(rgb: MapF[], part: Map8): { inside: Map8; corners?: [number, number][] } {
+  const { w, h, d } = part, own = rgb.map((m) => median(Array.from(m.d.filter((_, i) => d[i])))), size = d.reduce((sum, v) => sum + v, 0), tint = (i: number, a: number, b: number) => Math.abs(Math.log(((rgb[a].d[i] + 1) * (own[b] + 1)) / ((rgb[b].d[i] + 1) * (own[a] + 1))));
+  let most: { inside: Map8; corners?: [number, number][] } = { inside: part };
+  for (const dark of [0.7, 0.55, 0.42, 0.3]) {
+    const like = (i: number) => d[i] || (rgb[1].d[i] > dark * own[1] && rgb[1].d[i] < own[1] / dark && tint(i, 0, 1) < 0.2 && tint(i, 2, 1) < 0.2), label = new Int32Array(w * h).fill(-1), stack = [d.indexOf(1)];
+    label[stack[0]] = 0;
+    while (stack.length) {
+      const i = stack.pop()!, x = i % w;
+      for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < w * h && label[j] < 0 && like(j)) (label[j] = 0), stack.push(j);
+    }
+    const inside = fillHoles(label, [0], w, h), quad = fourSides(inside, true), grown = inside.d.reduce((sum, v) => sum + v, 0) / size;
+    // Only a real gain counts, not a rim or a strip of the table.
+    if (grown < 1.1) continue;
+    if (quad?.whole) most = { inside, corners: quad.corners };
+    else if (!most.corners) most = { inside };
+  }
+  return most;
+}
+
+/** No sheet known: everything in the photo counts. */
+export function wholePhoto(w: number, h: number): Paper {
+  const step = Math.max(1, Math.round(Math.max(w, h) / 300)), W = Math.floor(w / step), H = Math.floor(h / step);
+  return { inside: { w: W, h: H, d: new Uint8Array(W * H).fill(1) }, step };
 }
 
 /** A sheet has no bays: fills everything between the outermost points, where a shadow had bitten a piece out. */
@@ -158,11 +207,8 @@ function fourSides(m: Map8, parts = false): { corners: [number, number][]; fit: 
   const size = Math.abs(cross(corners[0], corners[1], corners[2]) + cross(corners[0], corners[2], corners[3])) / 2, covered = d.reduce((s, v) => s + v, 0);
   if (!Number.isFinite(size) || size < 16) return null;
   const fit = Math.min(size, covered) / Math.max(size, covered);
-  const onBorder = (s: Side) => {
-    // How far the side's middle is from the photo's edge, for sides that run along it.
-    const flat = Math.abs(s.b) > 0.99, up = Math.abs(s.a) > 0.99, at = s.c / (flat ? s.b : s.a);
-    return (flat && (at < 1.5 || at > h - 2.5)) || (up && (at < 1.5 || at > w - 2.5));
-  };
+  // A side is the photo's edge when both of its ends are there. On something small one end is enough: that is more likely a picture or a label than the sheet.
+  const near = ([x, y]: [number, number]) => [x < 1.5, y < 1.5, x > w - 2.5, y > h - 2.5], onBorder = (i: number) => near(corners[i]).some((v, k) => (covered < 0.3 * w * h ? v || near(corners[(i + 1) % 4])[k] : v && near(corners[(i + 1) % 4])[k]));
   const out = corners.some(([x, y]) => x < -0.04 * w || y < -0.04 * h || x > 1.04 * w || y > 1.04 * h);
   // A sheet seen from above keeps corners near 90 degrees and is never very long and thin.
   const turned = corners.map((c, i) => {
@@ -171,7 +217,7 @@ function fourSides(m: Map8, parts = false): { corners: [number, number][]; fit: 
   });
   const len = corners.map((c, i) => Math.hypot(c[0] - corners[(i + 1) % 4][0], c[1] - corners[(i + 1) % 4][1])), long = (len[0] + len[2]) / (len[1] + len[3]);
   const likeASheet = Math.max(...turned) < 0.38 && long > 0.55 && long < 1.8;
-  return { corners: startTopLeft(corners), fit, whole: fit > (parts ? 0.9 : 0.96) && likeASheet && !out && !sides.some((s) => onBorder(s!)) && sides.every((s) => s!.miss < 1.5 && s!.seen > (parts ? 0.75 : 0.85)) };
+  return { corners: startTopLeft(corners), fit, whole: fit > (parts ? 0.9 : 0.96) && likeASheet && !out && !sides.some((_, i) => onBorder(i)) && sides.every((s) => s!.miss < 1.5 && s!.seen > (parts ? 0.75 : 0.85)) };
 }
 
 const cross = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);

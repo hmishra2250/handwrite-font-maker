@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { availableDesign, CARDS, type Design } from "@/lib/cards/options";
+import { availableDesign, CARDS, designs, type Design } from "@/lib/cards/options";
 import { BASIC } from "@/lib/studio/chars";
 import { warmUp } from "@/lib/studio/client";
 import { outcome, stopReading } from "@/lib/studio/reading";
@@ -13,13 +13,16 @@ import { Desk } from "./Desk";
 import { OtherApp } from "./OtherApp";
 import { Reading, useReading } from "./Reading";
 import { Start } from "./Start";
-import { Write } from "./Write";
+import { pad as onPad, Write } from "./Write";
 
 /** The characters the open font has no writing of yet. */
 const unwritten = () => {
   const { letters = [], off = [] } = now().work?.project ?? {}, has = new Set(letters.filter((l) => !off.includes(l.id)).map((l) => l.ch));
   return [...BASIC].filter((c) => !has.has(c));
 };
+
+/** The font that was open when the app was left for another page of the site, until something else is opened. */
+let left: string | undefined, leaving: ReturnType<typeof setTimeout> | undefined;
 
 const CARD_MARKER = "handwritingCard";
 /** Keep the router's state when a card temporarily adds a Back entry. */
@@ -35,7 +38,7 @@ function withoutCard(state: unknown): Record<string, unknown> {
  */
 export function Studio() {
   const id = useStudio((s) => s.work?.project.id), at = useReading(), [writing, setWriting] = useState<string[] | null>(null), [ready, setReady] = useState(false);
-  const [cardId, setCardId] = useState<string | null>(null), [backRequest, setBackRequest] = useState(0), [cardIntent, setCardIntent] = useState(false);
+  const [cardId, setCardId] = useState<string | null>(null), [backRequest, setBackRequest] = useState(0), [cardIntent, setCardIntent] = useState(false), [wanted, setWanted] = useState<Design>();
   const card = useRef<{ id: string; marker: string; url: string; state: Record<string, unknown> } | null>(null), pendingCard = useRef<string | null>(null), intent = useRef(false), previousReading = useRef(at), previousFocus = useRef<HTMLElement | null>(null), closing = useRef(false);
   const requested = useRef<Design | undefined>(undefined);
   const [initialDesign, setInitialDesign] = useState<Design>();
@@ -61,20 +64,25 @@ export function Studio() {
       entry.searchParams.delete("card");
       history.replaceState(history.state, "", entry.pathname + entry.search + entry.hash);
       intent.current = wantsCard;
+      setWanted(requested.current);
     }
+    clearTimeout(leaving);
     let turn = 0;
     const follow = async (first: boolean) => {
       const mine = ++turn, [wanted, pad] = location.hash.slice(1).split("/");
       if (!wanted || wanted === "write") {
-        // A photo chosen on the home page may already have made a font on the way here: that one stays open.
-        if (!first && now().work) openWork(null);
+        // A photo chosen on the home page may already have made a font on the way here: that one stays open. One from before does not.
+        if (!first) onPad.keep();
+        if (now().work && (!first || now().work!.project.id === left)) openWork(null);
       } else if (now().work?.project.id !== wanted) {
+        onPad.keep();
         const work = await fetchWork(wanted);
         // Back and forward pressed quickly: only the last address counts.
         if (mine !== turn) return;
         if (work) openWork(work);
         else history.replaceState(null, "", location.pathname);
       }
+      left = undefined;
       // Pages of the pad are not in the address. After a reload it goes on with what is still missing.
       const rest = wanted === "write" || (pad && now().work) ? unwritten() : [];
       setWriting((open) => (rest.length ? open ?? rest : null));
@@ -97,7 +105,11 @@ export function Studio() {
       void follow(false);
     };
     window.addEventListener("popstate", back);
-    return () => window.removeEventListener("popstate", back);
+    return () => {
+      window.removeEventListener("popstate", back);
+      // A moment later, as React mounts everything twice while developing.
+      leaving = setTimeout(() => (left = now().work?.project.id));
+    };
   }, []);
   useEffect(() => {
     if (!ready) return;
@@ -147,18 +159,34 @@ export function Studio() {
     });
   };
   const screen = at ? "photo" : writing ? "pad" : id;
-  // Every screen starts at its top, however far down the one before it was scrolled.
-  useEffect(() => void scrollTo(0, 0), [screen]);
+  const shownBefore = useRef(screen);
+  // Every screen starts at its top, however far down the one before it was scrolled, and with its heading, so that people who cannot see it know where they are.
+  useEffect(() => {
+    scrollTo(0, 0);
+    if (shownBefore.current === screen) return;
+    shownBefore.current = screen;
+    document.querySelector<HTMLElement>("main h1[tabindex]")?.focus({ preventScroll: true });
+  }, [screen]);
+  useEffect(() => {
+    // A photo that misses the page, or is dropped where none is wanted, must not replace the app in the browser.
+    const stop = (e: DragEvent) => { if (e.dataTransfer?.types.includes("Files")) e.preventDefault(); };
+    window.addEventListener("dragover", stop);
+    window.addEventListener("drop", stop);
+    return () => (window.removeEventListener("dragover", stop), window.removeEventListener("drop", stop));
+  }, []);
   useEffect(() => {
     // Some people tap everything twice. When the first tap has made its own button go away, the second must not hit what took its place.
-    let first: MouseEvent | undefined, scroll = 0;
+    let first: MouseEvent | undefined, scroll = 0, moved = false;
+    // Whoever has gone on to another button with the keyboard means that one.
+    const press = (e: KeyboardEvent) => { if (e.key !== "Enter" && e.key !== " ") moved = true; };
     const tap = (e: MouseEvent) => {
       const top = (e.target as Element).closest?.(".card-editor")?.scrollTop ?? window.scrollY;
-      if (first && top === scroll && !(first.target as Node).isConnected && e.timeStamp - first.timeStamp < 500 && Math.hypot(e.clientX - first.clientX, e.clientY - first.clientY) < 24) return void (e.preventDefault(), e.stopPropagation());
-      first = e; scroll = top;
+      if (first && !(moved && !e.detail) && top === scroll && !(first.target as Node).isConnected && e.timeStamp - first.timeStamp < 500 && Math.hypot(e.clientX - first.clientX, e.clientY - first.clientY) < 24) return void (e.preventDefault(), e.stopPropagation());
+      first = e; scroll = top; moved = false;
     };
     window.addEventListener("click", tap, true);
-    return () => window.removeEventListener("click", tap, true);
+    window.addEventListener("keydown", press, true);
+    return () => (window.removeEventListener("click", tap, true), window.removeEventListener("keydown", press, true));
   }, []);
   const write = (chars: string[]) => (setWriting(chars), history.pushState({ pad: true }, "", id ? `#${id}/write` : "#write"));
   const done = () => {
@@ -177,7 +205,7 @@ export function Studio() {
   };
 
   /** Back to the start, with everything written so far kept in its font. */
-  const start = () => (clearIntent(), stopReading(), setWriting(null), openWork(null), history.pushState(null, "", location.pathname));
+  const start = () => (onPad.keep(), clearIntent(), stopReading(), setWriting(null), openWork(null), history.pushState(null, "", location.pathname));
   if (at) return <><SiteHeader onMake={start} /><Reading at={at} /></>;
   if (writing) return <><SiteHeader onMake={start} /><Write chars={writing} onDone={done} /></>;
   if (id) {
@@ -186,5 +214,5 @@ export function Studio() {
   }
   // The start is in the page before the program runs, for search engines and slow connections. If the address names a saved
   // font, it stays hidden until we know whether that one opens (globals.css), so that the start does not flash.
-  return <><SiteHeader /><OtherApp className="mx-4 mt-6 sm:mx-8" /><div className={ready ? undefined : "until-ready"}><Start onWrite={() => write([...BASIC])} cardIntent={cardIntent} onOpen={(work: Work, note = false) => { if (note || intent.current) requestCard(work.project.id); else clearIntent(); openWork(work); }} /></div></>;
+  return <><SiteHeader /><OtherApp className="mx-4 mt-6 sm:mx-8" /><div className={ready ? undefined : "until-ready"}><Start onWrite={() => write([...BASIC])} card={cardIntent ? wanted ? `your card “${designs[wanted].title}”` : "your card" : undefined} onOpen={(work: Work, note = false) => { if (note || intent.current) requestCard(work.project.id); else clearIntent(); openWork(work); }} /></div></>;
 }

@@ -180,7 +180,7 @@ function draw() {
   if (!info) return;
   const T = info.kind === "cut" ? CUT : READ;
   for (const k of ["precision", "recall", "pictures"]) $(`about-${k}`).textContent = k === "pictures" ? `Up to 36 picked at random from each set. ${T[k]}` : T[k];
-  $("where").textContent = `Temperature of ${info.machine ?? "ubunex"}, °C`;
+  $("where").textContent = `Temperature of ${info.machine ?? "this computer"}, °C`;
   const at = now?.round ?? 0, age = now ? Date.now() / 1000 - now.at : 0, left = now && at > 0.05 ? (now.seconds / at) * (info.rounds - at) : null;
   $("state").textContent = !now ? "Loading the examples." : now.ended ? `Finished: ${info.rounds} rounds in ${mins(now.seconds)}, never warmer than ${now.warmest} °C.` : age > 90 ? `No news for ${mins(age)}. The run may have stopped.` : `Round ${Math.min(info.rounds, Math.floor(at) + 1)} of ${info.rounds}${left ? `, about ${mins(left)} left` : ""}. Learning from ${num(info.train)} pictures, ${num(info.numbers)} numbers in the network.`;
   const end = curves[curves.length - 1], full = curves.filter((c) => Number.isInteger(c.round)), before = full.filter((c) => c !== end).pop();

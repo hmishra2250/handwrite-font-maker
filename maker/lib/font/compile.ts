@@ -1,4 +1,4 @@
-import type { FontFormat, FontSpec, Outline } from "../types";
+import type { FontFormat, FontSpec, GlyphSpec, Outline } from "../types";
 import { cff, drawCubic } from "./cff";
 import { drawTrueType, glyf, type Box, type Drawn } from "./glyf";
 import { kerning, layout, isMark } from "./layout";
@@ -6,11 +6,14 @@ import { fontNames } from "./names";
 import { assemble, characters, cmap, GASP, head, hhea, hmtx, kern, maxp, name, os2, post, PREP, type Metric } from "./tables";
 import { woff, woff2 } from "./woff";
 
+/** A font has room for numbers up to 32,767. One character beyond that would spoil the whole file, so it is left out. */
+const fits = ({ outline, advance }: GlyphSpec) => Math.abs(advance) < 16000 && outline.every((c) => c.every((q) => q.every(([x, y]) => Math.abs(x) < 16000 && Math.abs(y) < 16000)));
+
 /** Writes a font file that installs and works everywhere. */
 export async function compileFont(wanted: FontSpec, format: FontFormat): Promise<Uint8Array<ArrayBuffer>> {
   // Half a character or a number beyond the last one cannot be typed, and programs refuse a font that claims to have it.
   const isCharacter = (c: number) => c > 0 && c < 0x110000 && c !== 0xffff && (c < 0xd800 || c > 0xdfff);
-  const spec = { ...wanted, glyphs: wanted.glyphs.map((g) => ({ ...g, codes: g.codes.filter(isCharacter) })) };
+  const spec = { ...wanted, glyphs: wanted.glyphs.map((g) => (fits(g) ? { ...g, codes: g.codes.filter(isCharacter) } : { name: g.name, codes: [], outline: [], advance: 0 })) };
   if (format === "otf") return cubicFont(spec);
   const { file, shapes, metrics } = quadraticFont(spec, format !== "ttf");
   return format === "ttf" ? file : format === "woff" ? woff(file) : woff2(file, shapes, metrics);

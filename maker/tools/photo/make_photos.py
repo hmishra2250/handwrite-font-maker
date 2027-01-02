@@ -11,7 +11,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-UJI = os.environ.get("UJI", str(Path.home() / "Dev/2026/handwrite-font-maker-work/launch-2026-12-23/research/uji/v2/ujipenchars2.txt"))
+UJI = os.environ.get("UJI", str(Path(__file__).parents[2] / ".data/ujipenchars2.txt"))
 LINES = [
     "the quick brown fox jumps over the lazy dog", "pack my box with five dozen liquor jugs",
     "A B C D E F G H I J K L M", "N O P Q R S T U V W X Y Z", "0 1 2 3 4 5 6 7 8 9",
@@ -144,7 +144,8 @@ INKS = {"black": (32, 30, 33), "blue": (120, 52, 24), "navy": (82, 40, 28), "gre
 
 def photo(person, seed, kind=None, text=None):
     rng = np.random.default_rng(seed)
-    paper = kind if kind in ("plain", "ruled", "grid", "dots") else rng.choice(["plain", "ruled", "grid", "dots"], p=[.5, .32, .12, .06])
+    more = np.random.default_rng(seed + 5000011)  # for the odd kinds, so that the usual ones stay as they are
+    paper = "ruled" if kind == "pad" else kind if kind in ("plain", "ruled", "grid", "dots") else rng.choice(["plain", "ruled", "grid", "dots"], p=[.5, .32, .12, .06])
     pen = kind if kind in ("felt", "ball", "pencil", "marker") else rng.choice(["felt", "ball", "pencil", "marker"], p=[.5, .28, .12, .1])
     pw, ph = [(210, 297), (216, 279), (148, 210)][rng.choice(3, p=[.55, .3, .15])]
     if rng.random() < .3 and kind != "phone":
@@ -170,6 +171,8 @@ def photo(person, seed, kind=None, text=None):
     fill = rng.uniform(.72, 1.12) if kind != "close" else 1.2
     cam = min(ow / pw, oh / ph) * fill  # photo pixels per millimetre
     px = float(np.clip(cam * 1.25, 8, 16))  # page pixels per millimetre
+    if kind in ("note", "night"):  # as large as the screen of a tablet
+        px = 2600 / ph
     H, W = int(ph * px), int(pw * px)
 
     # Ink, as how much of the paper it covers.
@@ -200,6 +203,12 @@ def photo(person, seed, kind=None, text=None):
     # Paper with its printed lines.
     shade = np.array([rng.uniform(.93, .99), rng.uniform(.96, .995), .99], np.float32)
     page = np.ones((H, W, 3), np.float32) * shade * (1 + .009 * noise(rng, H, W, 3) + .008 * noise(rng, H, W, 30))[..., None]
+    if kind == "pad":  # a yellow legal pad
+        page *= np.array([more.uniform(.5, .68), more.uniform(.9, .96), 1], np.float32)
+    if kind == "card":  # pink, blue, green and brown paper
+        page *= np.array([(.86, .74, .98), (.98, .88, .7), (.76, .93, .8), (.48, .66, .8)][more.integers(4)], np.float32)
+    if kind == "pale":  # light gel pens: orange, pink, green, sky blue
+        ink = np.array([(.2, .5, .95), (.7, .42, .93), (.4, .68, .3), (.92, .66, .3)][more.integers(4)], np.float32)
     rule = np.array([rng.uniform(.86, .95), rng.uniform(.72, .84), rng.uniform(.5, .72)], np.float32) if rng.random() < .7 else np.full(3, rng.uniform(.55, .78), np.float32)
     lines = np.zeros((H, W), np.uint8)
     t = max(2, int(rng.uniform(.16, .32) * px))
@@ -221,6 +230,17 @@ def photo(person, seed, kind=None, text=None):
                 cv2.circle(lines, (int(x * px), int(y * px)), int(.22 * px), 255, -1, cv2.LINE_AA)
     page *= 1 - (lines / 255.0)[..., None].astype(np.float32) * (1 - rule)
     page *= 1 - c[..., None] * (1 - ink)
+    if kind == "fold":  # folded for the post: ridges with a lighter and a darker side
+        for at, size, side in [(more.uniform(.28, .4), H, 0), (more.uniform(.6, .72), H, 0)] + ([(more.uniform(.45, .55), W, 1)] if more.random() < .5 else []):
+            d = (np.arange(size, dtype=np.float32) - at * size) / px
+            tone = 1 - more.uniform(.03, .1) * np.sign(d) * np.exp(-np.abs(d) / 14) - more.uniform(.12, .32) * np.exp(-(d / more.uniform(.25, .6)) ** 2)
+            page *= tone[:, None, None] if side == 0 else tone[None, :, None]
+
+    if kind in ("note", "night"):  # written on a tablet, light or dark, and saved as a picture
+        paint, back = (ink, np.ones(3)) if kind == "note" else (np.full(3, .94), np.full(3, .11))
+        out = ((back * (1 - c[..., None]) + paint * c[..., None]) * 255).astype(np.uint8)
+        truth = [{"id": L["id"], "ch": L["ch"], "box": [round(float(v), 1) for v in (*(b.min(0) - r), *(np.ptp(b, 0) + 2 * r))], "pen": round(L["pen"], 3), "strokes": [np.round(t, 3).tolist() for t in L["strokes"]]} for L in letters for b, r in [(np.vstack(L["strokes"]) * px, L["pen"] / 2 * px)]]
+        return out, {"size": [W, H], "paper": "screen", "pen": pen, "desk": "none", "xh": round(xh, 2), "xhPixels": round(xh * px, 1), "corners": [[0, 0], [W, 0], [W, H], [0, H]], "page": [pw, ph], "blur": 0, "letters": truth}, 92
 
     # Bent paper: a smooth shift of every point.
     amp, ph1, ph2 = rng.uniform(0, 2.2), rng.uniform(0, 6), rng.uniform(0, 6)
@@ -237,7 +257,7 @@ def photo(person, seed, kind=None, text=None):
     R = cv2.Rodrigues(np.array([ax, 0, 0]))[0] @ cv2.Rodrigues(np.array([0, ay, 0]))[0] @ cv2.Rodrigues(np.array([0, 0, az]))[0]
     P = np.column_stack([(q - [pw / 2, ph / 2]) * cam, np.zeros(4)]) @ R.T
     corners = (P[:, :2] * f / (f + P[:, 2:]) + [ow / 2 + rng.normal(0, ow * .015), oh / 2 + rng.normal(0, oh * .015)]).astype(np.float32)
-    M = cv2.getPerspectiveTransform(q, corners)
+    M, q0 = cv2.getPerspectiveTransform(q, corners), corners
     A = M @ np.diag([1 / px, 1 / px, 1])
     # Shrink first when the photo has fewer pixels than the page, so nothing aliases.
     shrink = cam / px
@@ -267,10 +287,26 @@ def photo(person, seed, kind=None, text=None):
         cv2.fillPoly(m, [pts], 255)
         m = cv2.resize(cv2.GaussianBlur(m, (0, 0), rng.uniform(3, 26)), (ow, oh)).astype(np.float32) / 255
         light = light * (1 - m * rng.uniform(.2, .5))
+    if kind == "hand":  # A deep shadow with a clear rim right across the sheet, as from a head, an arm or the phone itself.
+        m, t, form = np.zeros((oh // 8, ow // 8), np.uint8), more.uniform(0, 6.28), more.choice(["side", "band", "phone"], p=[.4, .3, .3])
+        c0, u = q0.mean(0) / 8 + more.uniform(-.3, .3, 2) * [ow / 8, oh / 8], np.array([math.cos(t), math.sin(t)])
+        v, deep, wide = np.array([-u[1], u[0]]), {"side": 3, "band": more.uniform(.25, .6), "phone": more.uniform(.5, 1.1)}[form] * ow / 8, {"side": 3, "band": 3, "phone": more.uniform(.3, .6)}[form] * ow / 8
+        cv2.fillPoly(m, [np.array([c0 - v * wide / 2, c0 + v * wide / 2, c0 + v * wide / 2 + u * deep, c0 - v * wide / 2 + u * deep], np.int32)], 255)
+        m = cv2.resize(cv2.GaussianBlur(m, (0, 0), more.uniform(.8, 9)), (ow, oh)).astype(np.float32) / 255
+        light = light * (1 - m * more.uniform(.38, .62))
     r2 = ((xx - ow / 2) ** 2 + (yy - oh / 2) ** 2) / (ow**2 + oh**2) * 4
+    if kind == "thing":  # a pen on the page and a thumb at its rim
+        lo, hi = q0.min(0), q0.max(0)
+        a0, a1 = (cv2.perspectiveTransform(np.array([[v]], np.float32), M)[0, 0] for v in ([pw * more.uniform(.1, .3), min(ph - 8, top + used + more.uniform(6, 14))], [pw * more.uniform(.7, .9), min(ph - 4, top + used + more.uniform(10, 30))]))
+        cv2.line(img, tuple(int(v) for v in a0), tuple(int(v) for v in a1), [(.12, .1, .1), (.6, .25, .1), (.15, .15, .7)][more.integers(3)], int(8 * cam), cv2.LINE_AA)
+        thumb = cv2.perspectiveTransform(np.array([[[pw * more.choice([0, 1]), ph * more.uniform(.3, .9)]]], np.float32), M)[0, 0]
+        cv2.ellipse(img, tuple(int(v) for v in thumb), (int(24 * cam), int(9 * cam)), more.uniform(-20, 20), 0, 360, (.5, .62, .86), -1, cv2.LINE_AA)
     light *= 1 - rng.uniform(0, .18) * r2
     cast = np.array([rng.uniform(.8, 1.0), rng.uniform(.93, 1.0), 1.0], np.float32)
     img = img * light[..., None] * cast * rng.uniform(.82, 1.02)
+    if kind == "glare":  # the flash
+        gx0, gy0, wide = *(q0.mean(0) + more.uniform(-.28, .28, 2) * [ow, oh]), more.uniform(.05, .11) * max(ow, oh)
+        img = img + (more.uniform(.5, .95) * np.exp(-((xx - gx0) ** 2 + (yy - gy0) ** 2) / (2 * wide**2)))[..., None]
     del xx, yy, r2
 
     # Lens, sensor and the phone's own processing.
@@ -287,6 +323,10 @@ def photo(person, seed, kind=None, text=None):
     am = rng.uniform(0, .7)
     img = img + am * (img - cv2.GaussianBlur(img, (0, 0), 1.4 * scale + .4))
     out = (np.clip(img, 0, 1) * 255).astype(np.uint8)
+    if kind == "chat":  # sent through a chat, which makes pictures small and coarse
+        small = 1280 / max(ow, oh)
+        out = cv2.resize(out, None, fx=small, fy=small, interpolation=cv2.INTER_AREA)
+        M, cam, corners, (oh, ow) = np.diag([small, small, 1]) @ M, cam * small, corners * small, out.shape[:2]
 
     where = lambda s: cv2.perspectiveTransform(np.column_stack(bend(s[:, 0], s[:, 1])).astype(np.float32)[None], M)[0]
     truth = []
@@ -297,7 +337,7 @@ def photo(person, seed, kind=None, text=None):
         x1, y1 = at.max(0) + r
         truth.append({"id": L["id"], "ch": L["ch"], "box": [round(float(v), 1) for v in (x0, y0, x1 - x0, y1 - y0)], "pen": round(L["pen"], 3), "strokes": [np.round(t, 3).tolist() for t in L["strokes"]]})
     info = {"size": [ow, oh], "paper": paper, "pen": pen, "desk": str(desk_kind), "xh": round(xh, 2), "xhPixels": round(xh * cam, 1), "corners": np.round(corners, 1).tolist(), "page": [pw, ph], "blur": round(blur, 2), "letters": truth}
-    return out, info, int(rng.integers(74, 94))
+    return out, info, int(rng.integers(74, 94)) if kind != "chat" else 55
 
 
 def photo_small(person, seed, kind, text):

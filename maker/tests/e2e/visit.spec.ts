@@ -85,6 +85,7 @@ test("the font is still there after closing the page", async ({ page }) => {
   await choose(page, EXAMPLE);
   await expect(page).toHaveURL(/\/make\/#./, { timeout: 90_000 });
   await expect(page.getByLabel("Type here to see your handwriting")).toBeVisible();
+  await expect(page.getByText("Saved in this browser", { exact: true })).toBeVisible();
   await page.goto("/make/");
   await expect(page.getByRole("button", { name: /^Delete/ })).toBeVisible();
 });

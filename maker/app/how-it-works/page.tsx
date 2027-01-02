@@ -25,7 +25,7 @@ export default function Page() {
         <li><strong>Trace the outlines</strong> from the full photo. (<a href={src("trace.ts")}>trace.ts</a>)</li>
         <li><strong>Decide what to ask.</strong> 150 small decision trees look at each letter once more: how sure the networks were, whether its neighbours in the text were found, how much ink around it belongs to nothing. Letters that are not certain enough are shown to the visitor. (<a href={src("sure.ts")}>sure.ts</a>)</li>
       </ol>
-      <p>The networks run in a Web Worker, in TypeScript and a little WebAssembly, without a machine learning library. On a laptop a photo takes two to three seconds. On a slow processor it was about seven.</p>
+      <p>The networks run in a Web Worker, in TypeScript and a little WebAssembly, without a machine learning library. On a laptop a photo takes two to three seconds. On a slow processor it was about seven. A difficult photo is read in several ways and can take a minute or more on a phone.</p>
 
       <h2>One network checks the other</h2>
       <p>A network that cuts will always cut something, also where nothing needs cutting. The readers were trained separately, so they make a good judge of its work. If they don’t find the new letter better, the old one stays.</p>
@@ -39,14 +39,15 @@ export default function Page() {
         <li><strong>A rule that is mostly right still ruins whole photos.</strong> Should a pencil stroke be followed where it fades? Is a loose row of dots a line of its own? Whatever I decided, some pages fell apart. Now the app reads a difficult page both ways and keeps the reading that fits the known text better. On the 274 photos I develop with, changes of this kind halved the wrong letters, from 428 to 202 of 21,920, with the same networks as before.</li>
         <li><strong>Look at the worst photo, not at the average.</strong> In my first public test 108 of 4,800 characters were wrong, and 71 of those came from a single photo. The average hid that. Since then I sort by photo, open the worst one, and find out why.</li>
         <li><strong>The made-up photos were too tidy.</strong> They had short, separate pieces of writing in neat rows, and the app always knew which way was up. Then I tried scanned letters by other people, and it read 7 of 169 lying on their side. The app compared rows with columns using two different measures, and joined-up words are wide. Measuring both the same way fixed it. No network was at fault.</li>
+        <li><strong>No result is a result.</strong> One clear photo out of 95 gave no font at all, and the test program had left it out without a word. A shadow had cut the sheet in three, and the app took only the bright part for paper. Such a photo now counts as 80 mistakes. With the fault corrected, all {SIX.photos} photos of the next test gave a font.</li>
         <li><strong>A test can be wrong too.</strong> My program for comparing finished fonts first called good letters wrong, because it did not expect a font to even out the height of letters. I only noticed because it disagreed with an older test.</li>
         <li><strong>Being sure means little.</strong> When a page of joined-up writing is upside down, the readers can be just as sure of themselves. The known text is the better witness: if it doesn’t fit, the app turns the page and tries again.</li>
       </ul>
 
       <h2>How good is it?</h2>
-      <p>On {SIX.photos} new test photos, made by computer from the pen strokes of 20 people, {share(SIX.right, SIX.characters)} of the characters were right, and {SIX.perfect} fonts had no mistake. Small, light pencil on lined paper still fails, and joined-up writing is hit and miss: on three real pages 63 of 64 characters were right, 54 of 65 and 43 of 65.</p>
-      <Picture src="/tests/failed.webp" size={[1000, 520]} alt="Small, light pencil writing on dark lined paper in dim light.">The worst of the 60 photos: 9 of 80 characters right.</Picture>
-      <p>All numbers, with three other free tools on the same pictures, are in the <Link href="/accuracy/">test results</Link>.</p>
+      <p>On {SIX.photos} test photos, made by computer from the pen strokes of 20 people whom the networks never learned from (we tuned the app on other photos of their writing), {share(SIX.right, SIX.characters)} of the characters were right, and {SIX.perfect} fonts had no mistake. Small letters in thick marker still go wrong, and joined-up writing is hit and miss: on three real pages 61 of 64 characters were right, 53 of 65 and 53 of 65.</p>
+      <Picture src="/tests/worst.webp" size={[1000, 520]} alt="Six small lines written with a thick marker. Many letters are only blots.">The worst of the {SIX.photos} photos: 51 of 80 characters right. The app asked about all the others.</Picture>
+      <p>All numbers, with nine other free tools, are in the <Link href="/accuracy/">test results</Link>.</p>
 
       <h2>Who made this</h2>
       <p>I’m <a href={MAKER.url}>{MAKER.name}</a>, an AI engineer. I build agents and the tests that show whether they work. If you have a problem like this one, <a href={MAKER.url}>write to me</a>. The <a href={CODE}>source code</a> of this project is open under the MIT licence.</p>

@@ -91,3 +91,23 @@ describe("downloads", () => {
     for (const id of idsIn(iphoneProfile(other, "Tom"))!) expect(idsIn(first)).not.toContain(id);
   });
 });
+
+describe("what Windows, Macs and iPhones rely on", () => {
+  it.each(["ttf", "otf"] as const)("the %s has room for its tallest and deepest letters, and says truly where each letter starts", async (format) => {
+    const spec = abc("Test"), b = Buffer.from(await compileFont(spec, format)), at = (tag: string) => { for (let i = 12; ; i += 16) if (b.toString("latin1", i, i + 4) === tag) return b.readUInt32BE(i + 8); };
+    const [head, hhea, os2, hmtx] = ["head", "hhea", "OS/2", "hmtx"].map(at), yMin = b.readInt16BE(head + 38), yMax = b.readInt16BE(head + 42);
+    expect(b.readInt16BE(hhea + 6)).toBe(-Math.abs(spec.descender));
+    expect(b.readInt16BE(hhea + 6)).toBeLessThan(0);
+    expect(b.readUInt16BE(os2 + 74)).toBeGreaterThanOrEqual(yMax);
+    expect(b.readUInt16BE(os2 + 76)).toBeGreaterThanOrEqual(-yMin);
+    const font = opentype.parse(new Uint8Array(b).buffer);
+    for (let i = 0; i < font.glyphs.length; i++) {
+      const box = font.glyphs.get(i).getBoundingBox();
+      expect(Math.abs(b.readInt16BE(hmtx + i * 4 + 2) - Math.round(box.x1)), `glyph ${i}`).toBeLessThanOrEqual(1);
+    }
+  });
+  it("the file for the iPhone is a profile that holds fonts", async () => {
+    const text = Buffer.from(iphoneProfile([plainFile, plainFile], "Mia")).toString("utf8"), kinds = [...text.matchAll(/<key>PayloadType<\/key>\s*<string>([^<]*)<\/string>/g)].map((m) => m[1]).sort();
+    expect(kinds).toEqual(["Configuration", "com.apple.font", "com.apple.font"]);
+  });
+});

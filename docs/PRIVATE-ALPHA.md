@@ -18,7 +18,7 @@ is not a public SaaS launch and it does not collect payment credentials.
 - `.models` can be mounted read-only for optional local EfficientSAM/SlimSAM ONNX
   files. No cloud model API is part of the alpha profile.
 
-See the [README deployment handoff](../README.md#deployment-handoff-start-here)
+See the [deployment handoff](ALPHA-HANDOFF.md#deployment-handoff-start-here)
 for a fresh-clone checklist, credentials matrix, model directories and sizing.
 `INSTALL_ML=true` installs the runtime only; mount verified weights and explicitly
 set `/models/...` directory variables. Default API limits are 4 GB / 2 CPUs for

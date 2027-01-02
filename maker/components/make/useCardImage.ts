@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { renderCard } from "@/lib/cards/render";
-import { PRINT, type CardImage, type Design, type Shape } from "@/lib/cards/options";
+import { designs, PRINT, type CardImage, type Design, type Shape } from "@/lib/cards/options";
 import { hand, readyForCard, type Hand } from "@/lib/studio/hand";
 import { now } from "@/lib/studio/store";
 
@@ -11,18 +11,21 @@ type Input = {
   message: string;
   photos: readonly (CardImage | undefined)[];
   credit?: string;
+  /** The words can be drawn, even if photos are still missing. */
+  words: boolean;
+  /** Nothing is missing, so that the card can be saved. */
   valid: boolean;
   font: Hand;
 };
 type Result = { revision: object; error?: string; file?: File; retry?: boolean };
 
 /** The preview is the export canvas. A new input object retires the previous PNG, even if encoding finishes late. */
-export function useCardImage({ id, design, shape, message, photos, credit, valid, font }: Input) {
+export function useCardImage({ id, design, shape, message, photos, credit, words, valid, font }: Input) {
   const preview = useRef<HTMLCanvasElement>(null), print = useRef<HTMLCanvasElement>(null);
   const [result, setResult] = useState<Result>(), [retry, setRetry] = useState(0);
   const { family, generation } = font;
-  const revision = useMemo(() => ({ id, design, shape, message, photos, credit, valid, family, generation, retry }),
-    [id, design, shape, message, photos, credit, valid, family, generation, retry]);
+  const revision = useMemo(() => ({ id, design, shape, message, photos, credit, words, valid, family, generation, retry }),
+    [id, design, shape, message, photos, credit, words, valid, family, generation, retry]);
   const active = useRef<object | null>(null);
   useLayoutEffect(() => {
     active.current = revision;
@@ -36,10 +39,14 @@ export function useCardImage({ id, design, shape, message, photos, credit, valid
     };
     const frame = requestAnimationFrame(() => {
       try {
-        const settings = { design, shape, message: valid ? message : "", family, photos, credit };
+        const settings = { design, shape, message: words ? message : "", family, photos, credit };
         if (!renderCard(canvas, settings)) {
+          const all = [...message];
+          let fits = 0, over = all.length;
+          while (over - fits > 1) { const mid = (fits + over) >> 1; if (renderCard(canvas, { ...settings, message: all.slice(0, mid).join("") })) fits = mid; else over = mid; }
           renderCard(canvas, { ...settings, message: "" });
-          setResult({ revision, error: design === "note" ? "Shorten your message to fit." : "That’s too much for this card. Shorten it or try Just because." });
+          const by = all.length - fits;
+          setResult({ revision, error: `About ${by} ${by === 1 ? "character" : "characters"} too long for this card. Shorten it${designs[design].photos || design === "note" ? "." : " or try Just because."}` });
           return;
         }
         if (!valid) { setResult(undefined); return; }
@@ -61,7 +68,7 @@ export function useCardImage({ id, design, shape, message, photos, credit, valid
       } catch { failed(); }
     });
     return () => { active.current = null; retired = true; cancelAnimationFrame(frame); };
-  }, [revision, design, shape, message, family, valid, photos, credit]);
+  }, [revision, design, shape, message, family, words, valid, photos, credit]);
   const current = result?.revision === revision ? result : undefined;
   const file = current?.file;
   const isCurrent = () => {

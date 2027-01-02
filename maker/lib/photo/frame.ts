@@ -1,7 +1,7 @@
 import { clamp, median } from "../pen/geom";
 import { findDots, removeDots } from "./dots";
 import { blobs, bridge, findRules, flip, inkOf, removeRules, type Blob, type Mask } from "./ink";
-import { findPaper, flatten } from "./paper";
+import { findPaper, flatten, type Paper, wholePhoto } from "./paper";
 import { apply, blur, extreme, inverse, luma, map8, mapF, percentile, shrink, times, warp, type AnyMap, type Map8, type MapF, type Mat } from "./raster";
 
 /** The writing, straightened and brought to a known size, so that everything after it can use fixed measures. */
@@ -28,7 +28,45 @@ const SIZE = 46;
 
 /** First look, at low resolution: where is the paper, and how big, how dark and how tilted is the writing? */
 export function firstLook(rgba: ArrayLike<number>, w: number, h: number) {
-  const paper = findPaper(rgba, w, h), light = luma(rgba, w, h), k = Math.max(1, Math.round(Math.max(w, h) / 1400));
+  let look = lookOn(findPaper(rgba, w, h), rgba, w, h);
+  if (!look.rough) {
+    // Nothing written on the sheet: then that was perhaps only the part of it that lies in the light.
+    const all = lookAtAll(rgba, w, h);
+    if (all.rough && all.rough.list.length > FEW) look = all;
+  }
+  // On a dark ground the writing may be light, as from a tablet at night or on a blackboard. Then hardly anything on the page is darker than the ground,
+  // and what looks like dark writing are the gaps between light strokes. In a dim photo there are shadows, a table or ink.
+  const some = sample(look), ground = median(some), share = (is: (v: number) => boolean) => some.filter(is).length / Math.max(1, some.length);
+  // And light strokes never cover much of the page: what does is a sheet on a dark table.
+  if (ground > 100 || share((v) => v < 0.75 * ground) > 0.02 || share((v) => v > 1.5 * ground) > 0.2) return look;
+  const night = lookOn(wholePhoto(w, h), rgba, w, h, true);
+  return night.rough && night.rough.list.length > FEW && depth(night) > 2 * depth(look) ? night : look;
+}
+type Look = ReturnType<typeof lookOn>;
+/** The brightness of the sheet in some thousand places, where it is in the light. */
+function sample({ low, k, onPaper, paper: { lit, step } }: Look): number[] {
+  const some: number[] = [], every = Math.max(1, Math.floor(Math.sqrt((low.w * low.h) / 9000))), on = (x: number, y: number) => (lit ? lit.d[Math.min(lit.h - 1, Math.floor(y / step)) * lit.w + Math.min(lit.w - 1, Math.floor(x / step))] > 0 : onPaper(x, y, 0));
+  for (let y = 0; y < low.h; y += every) for (let x = 0; x < low.w; x += every) if (on((x + 0.5) * k, (y + 0.5) * k)) some.push(low.d[y * low.w + x]);
+  return some;
+}
+/** How much darker the writing is than the sheet as a whole. */
+function depth(look: Look): number {
+  const { low, rough } = look;
+  if (!rough) return 0;
+  return median(sample(look)) - median(rough.list.map((b) => {
+    let sum = 0, n = 0;
+    for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (rough.label[y * low.w + x] === b.id) (sum += low.d[y * low.w + x]), n++;
+    return sum / Math.max(1, n);
+  }));
+}
+/** So few pieces are the rims of a sheet or things on a table, not writing. */
+const FEW = 12;
+/** The first look without looking for a sheet. */
+export const lookAtAll = (rgba: ArrayLike<number>, w: number, h: number) => lookOn(wholePhoto(w, h), rgba, w, h);
+export function lookOn(paper: Paper, rgba: ArrayLike<number>, w: number, h: number, night = false) {
+  const light = luma(rgba, w, h);
+  if (night) for (let i = 0; i < light.d.length; i++) light.d[i] = 255 - light.d[i];
+  const k = Math.max(1, Math.round(Math.max(w, h) / 1400));
   const onPaper = (x: number, y: number, rim: number) => {
     const { inside: m, step } = paper;
     for (const [u, v] of [[0, 0], [-rim, 0], [rim, 0], [0, -rim], [0, rim]]) {

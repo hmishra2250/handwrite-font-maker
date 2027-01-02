@@ -5,7 +5,7 @@ import { HEIGHTS } from "./heights";
 import { gather } from "./leftover";
 import type { Piece, Pieces } from "./pieces";
 import { regain } from "./regain";
-import { heed } from "./slips";
+import { heed, reclaim } from "./slips";
 
 /**
  * With a thick pen or in joined writing whole words run together, and then the matching has nothing to hold on to: it
@@ -44,7 +44,7 @@ export function cutAnew(p: Pieces, a: Alignment, text: Text, cutter: Cutter, loo
   const { pieces, alignment } = byWords(p, onlyText(a), text, cutter, look, pen, size);
   const cut = recut(pieces, regain(pieces, alignment, text, look(pieces), pen, size), text, cutter, look, pen, size);
   const see = look(cut.pieces);
-  return { pieces: cut.pieces, alignment: gather(cut.pieces, heed(cut.pieces, cut.alignment, text, see), text, see, pen, size) };
+  return { pieces: cut.pieces, alignment: gather(cut.pieces, reclaim(cut.pieces, heed(cut.pieces, cut.alignment, text, see), text, see, size), text, see, pen, size) };
 }
 
 function byWords(p: Pieces, a: Alignment, text: Text, cutter: Cutter, look: (p: Pieces) => Look, pen: number, size: number): Cut {

@@ -1,4 +1,4 @@
-// Original local card artwork, drawing on the owner's Content Loop Jam and everyday-object illustrations.
+// Original card artwork, drawn for this project.
 type Ctx = CanvasRenderingContext2D;
 const violet = "#3d278e", paper = "#fffdf8", coral = "#ed7597", green = "#37705b";
 function rect(g: Ctx, x: number, y: number, w: number, h: number, colour: string) {

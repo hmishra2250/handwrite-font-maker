@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_handoff_local_document_links_exist():
-    for name in ('README.md', 'docs/PRIVATE-ALPHA.md', 'docs/ML-SEGMENTATION.md', 'docs/DEPLOYMENT.md'):
+    for name in ('README.md', 'docs/ALPHA-HANDOFF.md', 'docs/PRIVATE-ALPHA.md', 'docs/ML-SEGMENTATION.md', 'docs/DEPLOYMENT.md'):
         document = ROOT / name
         for target in re.findall(r'\]\(([^)]+)\)', document.read_text()):
             if '://' in target or target.startswith(('#', 'mailto:')):
@@ -22,7 +22,7 @@ def test_docker_context_excludes_private_state_and_preview_builds():
 def test_alpha_api_resource_overrides_are_documented_and_available():
     compose = (ROOT / 'docker-compose.alpha.yml').read_text()
     example = (ROOT / '.env.alpha.example').read_text()
-    readme = (ROOT / 'README.md').read_text()
+    readme = (ROOT / 'docs/ALPHA-HANDOFF.md').read_text()
     assert '${ALPHA_API_MEMORY_LIMIT:-4g}' in compose
     assert '${ALPHA_API_CPUS:-2.0}' in compose
     for key in ('ALPHA_API_MEMORY_LIMIT', 'ALPHA_API_CPUS'):

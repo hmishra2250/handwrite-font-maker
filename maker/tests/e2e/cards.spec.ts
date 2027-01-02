@@ -77,6 +77,19 @@ test.describe("cards in your handwriting", () => {
     expect(errors).toEqual([]);
   });
 
+  test("pressing Escape again and again loses neither the card nor the app", async ({ page }) => {
+    await makeFont(page);
+    await openCard(page);
+    await message(page).fill("Thank you for Sunday.");
+    for (let i = 0; i < 12; i++) await page.keyboard.press("Escape");
+    const discard = page.getByRole("button", { name: "Discard", exact: true });
+    await page.waitForTimeout(300);
+    if (await discard.isVisible()) await page.getByRole("button", { name: "Keep editing", exact: true }).click();
+    await expect(message(page)).toHaveValue("Thank you for Sunday.");
+    await message(page).fill("Thank you for Monday.");
+    await imageFile(page);
+  });
+
   test("card edits and cancelled Back preserve both the draft and the original paper", async ({ page }) => {
     await makeFont(page);
     const paper = page.getByRole("textbox", { name: "Type here to see your handwriting" });
@@ -165,7 +178,7 @@ test.describe("cards in your handwriting", () => {
     await expect(save(page)).toBeEnabled();
     const before = await preview(page).evaluate((c: HTMLCanvasElement) => c.toDataURL());
     await card(page).getByLabel("Replace photo", { exact: true }).setInputFiles({ name: "broken.png", mimeType: "image/png", buffer: Buffer.from("not an image") });
-    await expect(card(page).getByRole("alert")).toHaveText("Choose a JPG, PNG or WebP up to 12 MB and 16 MP.");
+    await expect(card(page).getByRole("alert")).toHaveText("Choose a JPG, PNG or WebP up to 30 MB and 50 MP.");
     await expect(save(page)).toBeEnabled();
     expect(await preview(page).evaluate((c: HTMLCanvasElement) => c.toDataURL())).toBe(before);
     await card(page).getByRole("radio", { name: "Just because", exact: true }).check();

@@ -24,10 +24,10 @@ export default function Page() {
         <li><strong>Choose how it looks.</strong> A slider sets the size. The ink can be violet, blue, black or red. The paper can be lined or plain. With <strong>No paper</strong> you save only the words, for a photo or a story, and there’s white ink for dark pictures.</li>
         <li><strong>Press Save as picture.</strong> You get a PNG file. On a phone that can share files, <strong>Share as picture</strong> hands it to another app. For a PDF, press <strong>Print</strong> and save as PDF from there.</li>
       </ol>
-      <p>You take the photo only once. The font stays in this browser until you delete it, so next time you open it and type.</p>
+      <p>You take the photo only once. The font is kept in this browser, so next time you open it and type. Save a backup too, in case the browser clears it.</p>
 
       <h2>Try it with somebody else’s hand</h2>
-      <p>Type anything here. These six people’s fonts were made with this tool. To save or print, you need a font of your own, or the example photo under <Link href="/make/">Make a font</Link>.</p>
+      <p>Type anything here. These six people’s fonts were made with this tool. They wrote on a tablet, so no photo was involved. To save or print, you need a font of your own, or the example photo under <Link href="/make/">Make a font</Link>.</p>
       <div className="mt-6 max-w-none!"><TryIt /></div>
 
       <h2>A few words or a whole page</h2>

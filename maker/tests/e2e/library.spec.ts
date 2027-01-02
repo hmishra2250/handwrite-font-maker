@@ -27,7 +27,7 @@ test("choose a collage before capture, reorder, change layout and export offline
   await page.goto("/");
   await page.getByText(/See \d+ more designs/).click();
   await page.getByRole("link", { name: "Make Year in colour" }).click();
-  await expect(page.getByText("Choose a saved handwriting or make one below.")).toBeVisible();
+  await expect(page.getByText(/make your handwriting from a photo, then|make one below, then/)).toBeVisible();
   await page.getByLabel("Choose a photo", { exact: true }).locator("visible=true").first().setInputFiles("public/example.jpg");
   const editor = page.locator(".card-editor");
   const design = (name: string) => editor.getByRole("radio", { name, exact: true });

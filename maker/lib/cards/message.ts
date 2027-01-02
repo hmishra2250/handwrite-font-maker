@@ -1,10 +1,11 @@
 import { isBasic } from "@/lib/studio/chars";
+import { plain } from "@/lib/studio/plain";
 import type { Project } from "@/lib/types";
 
 export const LIMIT = 280;
 
 export function checkMessage(raw: string, made: string, project: Project) {
-  const normalized = raw.replace(/\r\n?|[\u2028\u2029]/g, "\n").normalize("NFC");
+  const normalized = plain(raw).normalize("NFC");
   const count = [...normalized].length;
   const message = normalized.trim().replace(/\t/g, "    ");
   if (!message || count > LIMIT) return { count, message, inferred: "", error: count > LIMIT

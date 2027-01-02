@@ -7,7 +7,7 @@ import type { Work } from "./store";
 export type State = "good" | "check" | "made-up" | "none";
 export type Cell = { ch: string; state: State; /** The writing people see first. */ letter?: Letter };
 
-export const doubtful = (l: Letter, seen: string[]) => l.source !== "suggested" && l.sure < 1 && !seen.includes(l.id) && (l.sure < 0.5 || !!l.flags?.some((f) => f === "unsure" || f === "cut-off"));
+export const doubtful = (l: Letter, seen: string[]) => l.source !== "suggested" && l.sure < 1 && !seen.includes(l.id) && (l.sure < 0.5 || !!l.flags?.some((f) => f === "unsure" || f === "cut-off" || (f === "faint" && l.source === "sheet")));
 /** Whether to ask the person about a writing. One they picked themselves is right. */
 export const asks = ({ project, seen }: Work, l: Letter) => doubtful(l, seen) && project.main?.[l.ch] !== l.id;
 

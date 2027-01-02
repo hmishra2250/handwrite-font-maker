@@ -33,7 +33,7 @@ export function LetterCard({ ch, onClose, onGo }: { ch: string; onClose: () => v
     const traced = await ask("retrace", { page, letter, bits: next }).catch(() => null);
     // Only the latest tap counts.
     const latest = now().work?.pages.find((p) => p.id === page.id)?.bits?.of[letter.id];
-    if (traced && latest?.join() === next.join()) replaceLetter(traced);
+    if (traced && latest?.join() === next.join()) replaceLetter(traced, `bits ${letter.id}`);
   };
   return (
     <dialog ref={box} onClose={onClose} onClick={(e) => e.target === box.current && e.detail < 2 && box.current.close()} aria-label={name} className="card m-auto w-full max-w-2xl rounded-control bg-paper p-0 text-text shadow-2xl max-sm:mb-0 max-sm:max-h-[92svh] max-sm:max-w-full max-sm:rounded-b-none">
@@ -85,12 +85,15 @@ export function LetterCard({ ch, onClose, onGo }: { ch: string; onClose: () => v
               <fieldset className="mt-5">
                 <legend className="font-bold">You wrote it {all.length} times. Which one do you like best?</legend>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {all.map((l) => {
+                  {all.map((l, i) => {
                     const gone = off.includes(l.id), first = l.id === letter?.id;
                     return (
-                      <button key={l.id} aria-pressed={first} aria-label={first ? "In use" : gone ? "Left out, use it again" : "Use this one"} onClick={() => putFirst(ch, l.id)} className={`h-20 w-16 rounded-[6px] ${first ? "text-ink shadow-[inset_0_0_0_3px_var(--color-ink)]" : `shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_2px_var(--color-ink)] ${gone ? "text-soft/40" : "text-soft"}`}`}>
+                      <span key={l.id} className="flex flex-col items-center">
+                      <button aria-pressed={first} aria-label={first ? "In use" : gone ? "Left out, use it again" : "Use this one"} onClick={() => putFirst(ch, l.id)} className={`h-20 w-16 rounded-[6px] ${first ? "text-ink shadow-[inset_0_0_0_3px_var(--color-ink)]" : `shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_2px_var(--color-ink)] ${gone ? "text-soft/40" : "text-soft"}`}`}>
                         <Glyph ink={l.ink} tweak={l.tweak} className="h-full w-full" />
                       </button>
+                      {!first && !gone && <button className="link text-small" aria-label={`Leave out writing ${i + 1}`} onClick={once(() => leaveOut([l.id]))}>Leave out</button>}
+                      </span>
                     );
                   })}
                 </div>
@@ -115,7 +118,7 @@ const WORDS = COPY_LINES.slice(0, 2).join(" ").split(" ");
 const wordsWith = (ch: string) => WORDS.filter((w) => w.includes(ch)).slice(0, 2).join(" ") || (/\p{L}/u.test(ch) ? `${ch}an` : /\p{N}/u.test(ch) ? `1${ch}0` : `an${ch}no`);
 
 function Tune({ letter, family }: { letter: Letter; family: string }) {
-  const t = letter.tweak ?? {}, set = (k: keyof NonNullable<Letter["tweak"]>, v: number) => replaceLetter({ ...letter, tweak: { ...t, [k]: v } });
+  const t = letter.tweak ?? {}, set = (k: keyof NonNullable<Letter["tweak"]>, v: number) => replaceLetter({ ...letter, tweak: { ...t, [k]: v } }, `tweak ${letter.id} ${k}`, true);
   const dial = (k: keyof NonNullable<Letter["tweak"]>, name: string, min: number, max: number, step: number, usual: number) => (
     <label className="block"><span className="text-small">{name}</span><input type="range" min={min} max={max} step={step} value={t[k] ?? usual} onChange={(e) => set(k, Number(e.target.value))} /></label>
   );
@@ -129,7 +132,7 @@ function Tune({ letter, family }: { letter: Letter; family: string }) {
         {dial("before", "Space before", -120, 200, 5, 0)}
         {dial("after", "Space after", -120, 200, 5, 0)}
       </div>
-      {letter.tweak && <button className="link" onClick={() => replaceLetter({ ...letter, tweak: undefined })}>Back to how it was</button>}
+      {letter.tweak && <button className="link" onClick={() => replaceLetter({ ...letter, tweak: undefined }, `reset ${letter.id}`)}>Back to how it was</button>}
     </details>
   );
 }

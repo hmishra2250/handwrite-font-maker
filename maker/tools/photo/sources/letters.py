@@ -5,11 +5,13 @@
 On pages a and b everybody wrote each character three times into one cell. Which letter it is follows from the cell alone, no reader has a say,
 so the hard ones are not left out. A cell counts only when exactly as many separate things are in it as were asked for.
 """
-import collections, json, sys
+import collections, json, os, sys
 from multiprocessing import Pool
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import paper_of
 
 SMALL, TAILS, TALL, MARKED = set("acemnorsuvwxz"), set("gpqy"), set("bdhkl"), set("ijóÓ")

@@ -9,7 +9,7 @@ const STEPS: Record<Exclude<System, "iphone">, string[]> = {
   mac: ["Open your downloads and double-click the font file.", "Press Install in the window that opens.", REOPEN],
   linux: ["Open your downloads and double-click the font file.", "Press Install.", REOPEN],
   android: [
-    "Android cannot add a font for all apps, but some apps open font files themselves: Phonto and PixelLab for text on pictures, and Canva with a paid plan.",
+    "Android cannot add a font for all apps, but some apps open font files themselves: Phonto and PixelLab for text on pictures, and Canva with a paid, Education or Nonprofits plan.",
     "Open the list of fonts in the app, look for My fonts or Import, and choose the file from your downloads.", "For all other apps, type your words here on the paper and save them as a picture.",
   ],
   canva: ["In Canva, open Brand, your Brand Kit, then Fonts. This needs a paid plan, or Canva for Education or Nonprofits.", "Choose Add to category, then Upload a font, and pick the file. You may use it: it is yours.", "Choose your font from the list in any design."],

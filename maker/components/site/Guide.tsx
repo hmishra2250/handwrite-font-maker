@@ -1,11 +1,11 @@
-import { CHECKED, GUIDES, type Slug } from "@/lib/guides";
+import { CHECKED, checkedDay, day, GUIDES, type Slug } from "@/lib/guides";
 import { NAME, pageMeta, PERSON, SITE } from "@/lib/site";
 import { SiteFooter, SiteHeader } from "./Chrome";
 import Link from "./Link";
 
 /** How plain headings, paragraphs and lists look in a text. As in an exercise book, the numbers of steps stand in the margin. */
 const TEXT = [
-  "min-w-0 *:max-w-[32rem]",
+  "min-w-0 *:max-w-[32rem] [&_a]:wrap-anywhere",
   "[&_h2]:mt-12 [&_h2]:scroll-mt-8 [&_h2]:text-title [&_h3]:mt-9 [&_p]:mt-4",
   "[&_ul]:mt-4 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ul]:marker:text-soft",
   "[&_ol]:mt-5 [&_ol]:list-decimal [&_ol]:pl-9 [&_ol]:marker:text-[1.625rem] [&_ol]:marker:text-ink [&_ol]:marker:[font-family:'Hand_2']",
@@ -34,14 +34,14 @@ export function TextPage({ title, lead, above, beside, children }: { title: stri
 
 const find = (slug: Slug) => GUIDES.find((g) => g.slug === slug)!, at = (slug: Slug) => `/guides/${slug}/`;
 export const guideMeta = (slug: Slug) => pageMeta(at(slug), find(slug).title, find(slug).says);
-export const checkedOn = new Date(CHECKED).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+export const checkedOn = day(CHECKED);
 
 /** One guide, with the official pages it rests on below and all other guides beside it. */
 export function Guide({ slug, lead, sources = [], children }: { slug: Slug; lead: React.ReactNode; sources?: [name: string, url: string][]; children: React.ReactNode }) {
   const { name, title, says } = find(slug), maker = { "@type": "Organization", name: NAME, url: SITE };
   const data = [
     { "@type": "BreadcrumbList", itemListElement: [["Guides", "/guides/"], [name, at(slug)]].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + path })) },
-    { "@type": "Article", headline: title, description: says, url: SITE + at(slug), dateModified: CHECKED, author: PERSON, publisher: maker },
+    { "@type": "Article", headline: title, description: says, url: SITE + at(slug), dateModified: checkedDay(find(slug)), author: PERSON, publisher: maker },
   ];
   const beside = (
     <nav aria-label="All guides" className="mt-16 lg:mt-14 lg:w-64">
@@ -58,7 +58,7 @@ export function Guide({ slug, lead, sources = [], children }: { slug: Slug; lead
       {sources.length > 0 && (
         <>
           <h2>Official help</h2>
-          <p>Menus change now and then. We last checked this guide on {checkedOn}. These pages have the latest:</p>
+          <p>Menus change now and then. We last checked this guide on {day(checkedDay(find(slug)))}. These pages have the latest:</p>
           <ul>{sources.map(([name, url]) => <li key={url}><a href={url}>{name}</a></li>)}</ul>
         </>
       )}
