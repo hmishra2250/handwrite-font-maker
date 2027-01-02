@@ -17,7 +17,8 @@ const onAxis = (k: Kit, s: Shape): Shape => { const plus = k.own("+"); return pl
 /** What to do with one letter of theirs, or with two. Nothing comes of it if one is missing. */
 const from = (ch: string, make: (k: Kit, s: Shape) => Shape): Recipe => (k) => { const s = k.own(ch); return s && make(k, s); };
 const both = (a: string, b: string, make: (k: Kit, a: Shape, b: Shape) => Shape): Recipe => (k) => { const s = k.own(a), t = k.own(b); return s && t && make(k, s, t); };
-const drawn = (key: string, strokes: Vec[][]): Recipe => (k) => k.draw(key, strokes);
+/** Drawn with their pen, and leaning as their letters do. */
+const drawn = (key: string, strokes: Vec[][]): Recipe => (k) => k.draw(key, strokes.map((s) => s.map(([x, y]): Vec => [x + y * k.lean, y])));
 /** A sign that hangs from the height of the capitals. */
 const atTop = (key: string, strokes: Vec[][]): Recipe => (k) => place(k.draw(key, strokes), { y: k.lines.cap * 1.02, atY: 1 });
 
@@ -107,7 +108,8 @@ const hooked = (ch: string, grip: number): Recipe => from(ch, (k, s) => {
 /** Puts a dot after a letter, clear of its stem and also of a loop or a foot. */
 const dotted = (ch: string): Recipe => from(ch, (k, s) => {
   const { x, w } = boxOf(s), white = k.pen * 0.9, dot = place(k.dot, { x: 0, atX: 0, y: k.lines.x * 0.55 });
-  return beside(s, put(dot, { dx: x + w + closest(widen(sidesOf(s.ink, 0, x, w).right, white), sidesOf(dot.ink, 0, 0, 0).left, white) }));
+  const gap = closest(widen(sidesOf(s.ink, 0, x, w).right, white), sidesOf(dot.ink, 0, 0, 0).left, white);
+  return beside(s, put(dot, { dx: x + w + (Number.isFinite(gap) ? gap : white) }));
 });
 /** An accent alone, as it shows while someone types one before its letter. */
 const accent = (code: string): Recipe => (k) => { const m = markOf(code, k); return m && place(m.shape, { x: 0, atX: 0, y: m.side === "top" ? k.lines.x + k.lines.float : undefined }); };

@@ -4,7 +4,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "@/components/site/Link";
 import { familyName, freeName, LONGEST_NAME } from "@/lib/font/names";
 import { shelf } from "@/lib/studio/shelf";
-import { rename, sign, useStudio } from "@/lib/studio/store";
+import { hand } from "@/lib/studio/hand";
+import { rename, sign, undo, useStudio } from "@/lib/studio/store";
 import { once } from "./bits";
 import { guideFor, stepsFor, SYSTEMS, systemHere, wayHere, type System, type Way } from "./install";
 import { OtherApp } from "./OtherApp";
@@ -13,6 +14,8 @@ import { installOnIphone, saveFamily, saveFont } from "./save";
 
 const never = () => () => {};
 export function Download() {
+  // A font that the page itself cannot show would not open anywhere else either.
+  const { broken } = hand.use();
   const { id, name, author = "" } = useStudio((s) => s.work!.project), [others, setOthers] = useState<string[]>([]), [busy, setBusy] = useState(""), [failed, setFailed] = useState(false), [done, setDone] = useState(false);
   const here = useSyncExternalStore(never, systemHere, () => "windows" as System), [picked, setPicked] = useState<System | null>(null), system = picked ?? here, apple = here === "iphone", shown = familyName(name), free = freeName(name, others);
   const usual = useSyncExternalStore(never, wayHere, () => "away" as Way), [went, setWent] = useState<Way | null>(null), toIphone = () => installOnIphone().then(setWent);
@@ -24,7 +27,7 @@ export function Download() {
     setBusy("");
   });
   const other = (key: string, label: string, help: string, go: () => Promise<void>) => (
-    <li className="border-t border-fine py-2"><button className="link" disabled={!!busy} onClick={run(key, go)}>{busy === key ? "Preparing the file" : label}</button><span className="block text-small text-soft">{help}</span></li>
+    <li className="border-t border-fine py-2"><button className="link" disabled={!!busy || broken} onClick={run(key, go)}>{busy === key ? "Preparing the file" : label}</button><span className="block text-small text-soft">{help}</span></li>
   );
   return (
     <div className="space-y-6">
@@ -41,19 +44,20 @@ export function Download() {
         <input id="author" value={author} maxLength={60} onChange={(e) => sign(e.target.value)} className="field mt-1 w-full" autoComplete="name" />
       </div>
       <div>
-        {apple ? <button className="button w-full" disabled={!!busy} onClick={run("iphone", toIphone)}>{busy ? "Preparing the font" : "Install on this iPhone or iPad"}</button> : <button className="button w-full" disabled={!!busy} onClick={run("ttf", () => saveFont("ttf"))}>{busy === "ttf" ? "Preparing the font" : "Download font"}</button>}
-        {failed && <p role="alert" className="mt-2 text-bad">The file could not be made. Keep this page open and try again.</p>}
+        {broken && <p role="alert" className="mb-3 rounded-control bg-mark p-3">The last change broke the font, so it cannot be saved like this. <button className="link" onClick={undo}>Undo it</button></p>}
+        {apple ? <button className="button w-full" disabled={!!busy || broken} onClick={run("iphone", toIphone)}>{busy ? "Preparing the font" : "Install on this iPhone or iPad"}</button> : <button className="button w-full" disabled={!!busy || broken} onClick={run("ttf", () => saveFont("ttf"))}>{busy === "ttf" ? "Preparing the font" : "Download font"}</button>}
+        {failed && <p role="alert" className="mt-2 text-bad">The file could not be made. Keep this page open, check that you are online, and try again.</p>}
         <p className="mt-2 text-small text-soft">The font is yours. Use it for anything, also in things you sell.</p>
         <p className="mt-2 text-small"><Link href="/guides/use-your-handwriting/">Use your font in Canva, Goodnotes, Procreate and other apps</Link>. The paper also has a <strong>Use in Canva</strong> button for transparent words.</p>
       </div>
       <section aria-live="polite">
-        <h3 className="font-bold">{done ? "Downloaded. Now install it" : "How to install it"}</h3>
+        <h2 className="font-bold">{done ? "Downloaded. Now install it" : "How to install it"}</h2>
         <label className="mt-1 flex items-center gap-2">For <select value={system} onChange={(e) => setPicked(e.target.value as System)} className="field h-11 py-0">{Object.entries(SYSTEMS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         <ol className="mt-2 list-decimal space-y-1 pl-6">{stepsFor(system, went ?? usual).map((s) => <li key={s}>{s}</li>)}</ol>
         {guideFor(system) && <Link className="link inline-flex items-center" href={`/guides/${guideFor(system)}/`}>Read the full guide</Link>}
       </section>
       <section>
-        <h3 className="font-bold">Other files</h3>
+        <h2 className="font-bold">Other files</h2>
         <ul className="mt-1">
           {apple && other("ttf", "Font file (.ttf)", "For apps that open font files themselves, such as Procreate.", () => saveFont("ttf"))}
           {other("family", "Light, regular and bold", "Three weights in every format, in one zip file.", saveFamily)}

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 
-type Props = { id?: string; min: number; max: number; step?: number; value: number; onChange: (v: number) => void; says?: string; className?: string };
+type Props = { id?: string; min: number; max: number; step?: number; value: number; onChange: (v: number) => void; says?: string; className?: string; "aria-label"?: string };
 /**
  * A slider that a thumb can scroll across. Browsers move it as soon as it is touched, so a change by touch waits until the
  * finger has moved sideways or was lifted. When the finger scrolls the page instead, the browser cancels the touch and

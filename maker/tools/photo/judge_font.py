@@ -1,4 +1,4 @@
-"""Scores a font file against what the person really wrote: python -I judge_font.py FONT TRUTH.json [--draw OUT.png]
+"""Scores a font file against what the person really wrote: python -I judge_font.py FONT TRUTH.json
 
 TRUTH.json: {"xh": mm, "letters": [{"ch": "a", "pen": mm, "strokes": [[[x, y], ...], ...]}, ...]} in millimetres, y down.
 A character is right when its glyph covers at least 86 % of the pen's path, no stroke less than 55 %, and at most 20 % of its

@@ -8,7 +8,7 @@ export default function Page() {
       <h2>Write the six lines</h2>
       <ol>
         <li>Open <Link href="/make/">Make a font</Link> to see the six lines, and copy them onto paper, one below the other. Plain, lined and squared paper all work.</li>
-        <li>Use a dark pen. Pencil works too if it is not faint.</li>
+        <li>Use a dark pen. Pencil works too if it is not faint. With a thick marker, write larger, or the letters close up.</li>
         <li>Leave a line free between the rows, so that no tail of a g or j runs into the letters below it.</li>
         <li>Leave a little space between the letters of a word. Where letters touch, the app has to cut them apart, and that is where most mistakes happen.</li>
         <li>Write at your usual size and speed. The font will look like the page you give it.</li>
@@ -17,7 +17,7 @@ export default function Page() {
 
       <h2>Take the photo</h2>
       <ol>
-        <li>Lay the paper flat in daylight or under a lamp. Soft shadows do no harm: the app removes them, together with the printed lines of the paper.</li>
+        <li>Lay the paper flat in daylight or under a lamp. Shadows do little harm: the app removes them, together with the printed lines of the paper. Leave the flash off. It bleaches the letters it hits.</li>
         <li>Hold the phone straight above the page and go close, until the six lines fill the picture. Keep other writing out of view.</li>
         <li>Hold still, or rest your elbows on the table. Blur makes the letters bumpy.</li>
         <li>Press <strong>Take a photo</strong> on a phone or <strong>Choose a photo</strong> on a computer. There you can also drop the picture onto the page or paste it, or point your phone at the square code to go on with the phone.</li>
@@ -32,6 +32,9 @@ export default function Page() {
           <figcaption className="mt-1 text-small text-soft">Better: the writing fills the width.</figcaption>
         </figure>
       </div>
+
+      <h2>If you write on a tablet</h2>
+      <p>Write the six lines in any notes app, save the page as a picture and choose it like a photo. Light writing on a dark page works too.</p>
 
       <h2>If the photo cannot be read</h2>
       <p>The app says what is wrong. This is what helps:</p>

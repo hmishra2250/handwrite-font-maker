@@ -8,7 +8,9 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 if (!existsSync(path.join(dir, "index.html"))) throw new Error(`There is no website in ${path.resolve(dir)}. Run npm run build first.`);
 
 createServer((q, r) => {
-  const url = decodeURIComponent(new URL(q.url, "http://localhost").pathname), at = path.join(dir, path.normalize(url)), folder = existsSync(at) && statSync(at).isDirectory();
+  let url;
+  try { url = decodeURIComponent(new URL(q.url, "http://localhost").pathname); } catch { return r.writeHead(400).end(); }
+  const at = path.join(dir, path.normalize(url)), folder = existsSync(at) && statSync(at).isDirectory();
   if (folder && !url.endsWith("/")) return r.writeHead(308, { location: `${url}/` }).end();
   const file = folder ? path.join(at, "index.html") : at, found = existsSync(file), send = found ? file : path.join(dir, "404.html");
   r.writeHead(found ? 200 : 404, { "content-type": TYPES[path.extname(send)] ?? "application/octet-stream" }).end(readFileSync(send));

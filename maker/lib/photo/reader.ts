@@ -12,6 +12,10 @@ export type Reader = {
   read(pictures: Float32Array, measures: Float32Array, n: number): Float32Array;
 };
 
+/** The same reader, which counts how many pictures it was shown: a measure of the time a photo takes that is the same on every device. */
+export type Counted = Reader & { shown: number };
+export const counted = (r: Reader): Counted => ("shown" in r ? (r as Counted) : { answers: r.answers, shown: 0, read(pictures, measures, n) { this.shown += n; return r.read(pictures, measures, n); } });
+
 /**
  * The readers in public/ that the app asks together. The first learned from 40 people on a tablet, the wider second one
  * from these, 33 who wrote joined up and 153 with pen on paper. On 56 real photos the pair was right 28 times where the

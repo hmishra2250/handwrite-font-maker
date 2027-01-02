@@ -375,24 +375,26 @@ export function crop(p: Pieces, ids: readonly number[], pen: number, size: numbe
     x0 = Math.min(x0, q.x0), y0 = Math.min(y0, q.y0), x1 = Math.max(x1, q.x1), y1 = Math.max(y1, q.y1);
   }
   const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(26 / Math.max(w, h), 7 / pen), cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2, half = CROP / 2 / k;
-  const X0 = Math.max(0, Math.floor(cx - half)), X1 = Math.min(p.w - 1, Math.ceil(cx + half) - 1), Y0 = Math.max(0, Math.floor(cy - half)), Y1 = Math.min(p.h - 1, Math.ceil(cy + half) - 1), n = X1 - X0 + 1;
+  // Nothing that large is a letter: a printed line with all that hangs on it. Every few pixels tell enough, and counting them all took minutes.
+  const every = k > 1 / 12 ? 1 : Math.floor(1 / (6 * k)), wide = k * every;
+  const X0 = Math.max(0, Math.floor(cx - half)), X1 = Math.min(p.w - 1, Math.ceil(cx + half) - 1), Y0 = Math.max(0, Math.floor(cy - half)), Y1 = Math.min(p.h - 1, Math.ceil(cy + half) - 1), n = Math.floor((X1 - X0) / every) + 1;
   out.fill(0, at, at + CELLS);
   const cols = new Int16Array(n), first = new Float32Array(n);
   for (let i = 0; i < n; i++) {
-    const a = (X0 + i - cx) * k + CROP / 2;
+    const a = (X0 + i * every - cx) * k + CROP / 2;
     cols[i] = Math.floor(a);
-    first[i] = Math.min(k, Math.floor(a) + 1 - a);
+    first[i] = Math.min(wide, Math.floor(a) + 1 - a);
   }
-  for (let y = Y0; y <= Y1; y++) {
-    const a = (y - cy) * k + CROP / 2, end = a + k;
+  for (let y = Y0; y <= Y1; y += every) {
+    const a = (y - cy) * k + CROP / 2, end = a + wide;
     for (let r = Math.floor(a); r < end; r++) {
       const share = Math.min(end, r + 1) - Math.max(a, r);
       if (share <= 0 || r < 0 || r >= CROP) continue;
-      for (let i = 0, m = y * p.w + X0; i < n; i++, m++) {
+      for (let i = 0, m = y * p.w + X0; i < n; i++, m += every) {
         const v = p.map[m];
         if (!v) continue;
         const own = v >= from && v <= to && (inARow || ids.includes(v)) ? 0 : 1;
-        let c = cols[i], part = first[i], left = k;
+        let c = cols[i], part = first[i], left = wide;
         while (left > 1e-4) {
           if (c >= 0 && c < CROP) out[at + (r * CROP + c) * 2 + own] += part * share;
           left -= part;

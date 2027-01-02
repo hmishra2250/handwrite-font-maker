@@ -39,7 +39,7 @@ export function Pad({ hint, label, strokes, onStroke, pen = PEN }: { /** Shown f
     });
     size.observe(c);
     // React's own touch listeners cannot stop the page from scrolling, zooming or showing the magnifier.
-    const el = box.current!, stop = (e: Event) => e.cancelable && e.preventDefault(), types = ["touchstart", "touchmove", "touchend", "gesturestart", "dblclick"];
+    const el = box.current!, stop = (e: Event) => e.cancelable && e.preventDefault(), types = ["touchstart", "touchmove", "touchend", "gesturestart", "dblclick", "dragstart"];
     types.forEach((t) => el.addEventListener(t, stop, { passive: false }));
     return () => {
       size.disconnect();
@@ -69,7 +69,9 @@ export function Pad({ hint, label, strokes, onStroke, pen = PEN }: { /** Shown f
       ref={box} data-pad className="relative aspect-square w-full touch-none select-none overflow-hidden rounded-sheet bg-paper shadow-[inset_0_0_0_2px_var(--color-rule)]"
       onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
-        if (live.current || (e.pointerType === "mouse" && e.button)) return;
+        if (e.pointerType === "mouse" && e.button) return;
+        // A hand that rested on the screen before the pen came down was no stroke.
+        if (live.current && !(e.pointerType === "pen" && live.current.type === "touch")) return;
         // A resting palm arrives as a touch right after the pen.
         if (e.pointerType === "touch" && lastPen.current && e.timeStamp - lastPen.current < 1500) return;
         e.preventDefault();
@@ -83,7 +85,9 @@ export function Pad({ hint, label, strokes, onStroke, pen = PEN }: { /** Shown f
         const all = e.nativeEvent.getCoalescedEvents?.() ?? [];
         (all.length ? all : [e.nativeEvent]).forEach(add);
       }}
-      onPointerUp={finish} onPointerCancel={finish}
+      onPointerUp={finish}
+      // The system cancels a touch that it takes for the palm, or that became a gesture. That is no ink.
+      onPointerCancel={(e) => { if (live.current?.id === e.pointerId) (live.current = null, setDrawing(false), paint()); }}
     >
       <svg viewBox={`${VIEW.x} ${-VIEW.y - VIEW.h} ${VIEW.w} ${VIEW.h}`} aria-hidden="true" className="absolute inset-0 size-full">
         {[LINES.cap, LINES.xHeight, LINES.descender].map((y) => line(y))}

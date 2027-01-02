@@ -24,5 +24,5 @@ export default defineConfig({
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : { command: `node tools/serve.mjs out ${port}`, url: baseURL, reuseExistingServer: true },
+    : { command: `node tools/serve.mjs out ${port}`, url: baseURL, reuseExistingServer: false },
 });

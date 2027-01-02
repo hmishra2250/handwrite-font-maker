@@ -1,6 +1,8 @@
+import { decode } from "@/lib/studio/picture";
+
 /** Photos for cards stay in memory and are never passed to handwriting recognition. */
-const MAX_BYTES = 12 * 1024 * 1024, MAX_PIXELS = 16_000_000, LONGEST = 1440;
-const CHOOSE = "Choose a JPG, PNG or WebP up to 12 MB and 16 MP.";
+const MAX_BYTES = 30 * 1024 * 1024, MAX_PIXELS = 50_000_000, LONGEST = 1440;
+const CHOOSE = "Choose a JPG, PNG or WebP up to 30 MB and 50 MP.";
 const BROKEN = "This photo could not be opened. Try another JPG, PNG or WebP.";
 type Size = { width: number; height: number; type: "image/jpeg" | "image/png" | "image/webp" };
 
@@ -11,7 +13,7 @@ export function cardPhotoSize(bytes: Uint8Array): Size {
   const invalid = (): never => { throw new Error(BROKEN); };
   const size = (width: number, height: number, type: Size["type"]): Size => {
     if (!width || !height) return invalid();
-    if (width * height > MAX_PIXELS) throw new Error("This photo is over 16 megapixels. Choose a smaller JPG, PNG or WebP.");
+    if (width * height > MAX_PIXELS) throw new Error("This photo is over 50 megapixels. Choose a smaller JPG, PNG or WebP.");
     return { width, height, type };
   };
   if (has(0, 8) && [137, 80, 78, 71, 13, 10, 26, 10].every((n, i) => bytes[i] === n)) {
@@ -73,7 +75,7 @@ export async function readCardPhoto(file: File): Promise<HTMLCanvasElement> {
   try { bytes = new Uint8Array(await file.arrayBuffer()); } catch { throw new Error(BROKEN); }
   const encoded = cardPhotoSize(bytes);
   let bitmap: ImageBitmap;
-  try { bitmap = await createImageBitmap(new Blob([bytes.slice()], { type: encoded.type }), { imageOrientation: "from-image" }); }
+  try { bitmap = await decode(new Blob([bytes as BlobPart], { type: encoded.type })); }
   catch { throw new Error(BROKEN); }
   let canvas: HTMLCanvasElement | undefined;
   try {

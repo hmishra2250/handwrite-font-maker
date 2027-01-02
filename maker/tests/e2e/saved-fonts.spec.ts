@@ -16,7 +16,7 @@ async function makeFont(page: Page) {
 
 async function backup(page: Page) {
   await page.getByRole("button", { name: "Save a backup", exact: true }).click();
-  await expect(page.getByText(/paper text/)).toBeVisible();
+  await expect(page.getByText(/a picture of the ink on your page .* and the text you typed/)).toBeVisible();
   const [file] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Download backup", exact: true }).click(),
@@ -77,7 +77,7 @@ test("a saved font can be reused and its backup restores on another device witho
     await expect(paper(restored)).toHaveValue("A note for tomorrow.");
     if (choices.includes("letter")) {
       await restored.goto("/make/?card=1&design=letter");
-      await expect(restored.getByText("Choose a saved handwriting or make one below.")).toBeVisible();
+      await expect(restored.getByText(/make your handwriting from a photo, then|make one below, then/)).toBeVisible();
       await openBackup(restored, filePath);
       const editor = restored.locator(".card-editor");
       await expect(editor.getByRole("radio", { name: "Love letter", exact: true })).toBeChecked();

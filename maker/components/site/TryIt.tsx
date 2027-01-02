@@ -12,7 +12,7 @@ export function TryIt() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_12rem]">
       <div className="ruled relative overflow-hidden rounded-sheet has-[textarea:focus-visible]:outline-3 has-[textarea:focus-visible]:outline-ink has-[textarea:focus-visible]:outline-offset-3 shadow-[0_1px_2px_rgb(44_26_120/.12),0_8px_24px_rgb(44_26_120/.1)]" style={{ "--drop": "14px", backgroundColor: "var(--color-paper)" } as React.CSSProperties}>
         <div aria-hidden="true" className="absolute inset-y-0 left-5 w-px bg-margin sm:left-16" />
-        <div className="grid py-8 pr-4 pl-8 text-[1.75rem] leading-[4rem] text-ink sm:pr-10 sm:pl-24 sm:text-[2.75rem]">
+        <div className="grid grid-cols-[minmax(0,1fr)] py-8 pr-4 pl-8 text-[1.75rem] leading-[4rem] text-ink sm:pr-10 sm:pl-24 sm:text-[2.75rem]">
           <textarea value={text} onChange={(e) => setText(e.target.value)} aria-label="Type here to try this handwriting" placeholder="Type here" spellCheck={false} className="paper-text col-start-1 row-start-1 h-full w-full resize-none overflow-hidden bg-transparent outline-none" style={style} />
           <div aria-hidden="true" className="paper-text invisible col-start-1 row-start-1" style={style}>{text + "\n\u200b"}</div>
         </div>

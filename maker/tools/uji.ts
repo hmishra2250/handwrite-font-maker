@@ -5,7 +5,7 @@ import type { Vec } from "@/lib/types";
  * UJI Pen Characters (Version 2): Prat, Castro, Llorens, Marzal and Vilar, 2008, UCI Machine Learning Repository,
  * https://doi.org/10.24432/C5FG8S, CC BY 4.0. Sixty people wrote 97 characters twice each on a tablet.
  */
-export const UJI_FILE = process.env.UJI ?? `${process.env.HOME}/Dev/2026/handwrite-font-maker-work/launch-2026-12-23/research/uji/v2/ujipenchars2.txt`;
+export const UJI_FILE = process.env.UJI ?? ".data/ujipenchars2.txt";
 /** 40 people to learn from ("trn") and 20 others kept apart for testing ("tst"). `take` is 1 or 2. Strokes are in millimetres, y up, baseline at 0. */
 export type Sample = { writer: string; set: "trn" | "tst"; ch: string; take: 1 | 2; strokes: Vec[][] };
 

@@ -5,7 +5,7 @@ import { SMALL, TALL, usualScale } from "@/lib/scale";
 import type { Letter, Project, Vec } from "@/lib/types";
 
 /** The test people written by tools/fixtures.ts: UJI writers as saved projects, both writings of every character. */
-export const FIXTURES = process.env.FIXTURES ?? `${process.env.HOME}/Dev/2026/handwrite-font-maker-work/free-maker-lab/fixtures`;
+export const FIXTURES = process.env.FIXTURES ?? ".data/fixtures";
 
 /** One person's letters by character: [first writing, second writing]. */
 export type Person = { id: string; letters: Map<string, Letter[]> };

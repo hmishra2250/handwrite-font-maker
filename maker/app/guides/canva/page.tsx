@@ -1,5 +1,6 @@
 import { Guide, guideMeta } from "@/components/site/Guide";
 import Link from "@/components/site/Link";
+import { CARDS, LAYERS } from "@/lib/cards/options";
 
 export const metadata = guideMeta("canva");
 export default function Page() {
@@ -30,8 +31,8 @@ export default function Page() {
         <li>Press <strong>Save transparent words PNG</strong>. Your paper settings stay the same.</li>
         <li>Upload the picture to your design like any other picture. Only the words are in it, so your background stays visible around them.</li>
       </ol>
-      <h2>Bring a card into Canva</h2>
-      <p>Save the finished card as a PNG and upload it to keep its appearance. Cards also offer an experimental PDF with separate artwork, visible photos and handwriting images. Canva may preserve these pieces when importing the PDF. The handwriting remains pixels. Check the imported result before sharing. The <Link href="/guides/use-your-handwriting/">file guide</Link> explains the choices.</p>
+      {CARDS && <h2>Bring a card into Canva</h2>}
+      <p>{CARDS && "Save the finished card as a PNG and upload it to keep its appearance. "}{LAYERS && "Cards also offer an experimental PDF with separate artwork, visible photos and handwriting images. Canva may preserve these pieces when importing the PDF. The handwriting remains pixels. Check the imported result before sharing. "}The <Link href="/guides/use-your-handwriting/">file guide</Link> explains the choices.</p>
     </Guide>
   );
 }

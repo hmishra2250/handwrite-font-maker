@@ -107,6 +107,23 @@ describe("reading a photo", () => {
   });
 });
 
+describe("advice and second chances", () => {
+  it("marks a letter that the edge of the photo cuts, and letters that touch", async () => {
+    const page = await write({ lines: SHORT }), sharpness = sharp(Buffer.from(page.data), { raw: { width: page.w, height: page.h, channels: 4 } });
+    const edge = Math.round(90 + 110 * SCALE), cut = await sharpness.extract({ left: edge, top: 0, width: page.w - edge, height: page.h }).raw().toBuffer();
+    expect(good(readPhoto(cut, page.w - edge, page.h, SHORT, reader, "p1", undefined, false, cutter)).letters.some((l) => l.flags?.includes("cut-off"))).toBe(true);
+    const tight = good(read(await write({ lines: SHORT, apart: -35 }))), loose = good(read(page)), touching = (r: typeof loose) => r.letters.filter((l) => l.flags?.includes("touching")).length;
+    expect(touching(tight)).toBeGreaterThan(10);
+    expect(touching(loose)).toBe(0);
+  });
+  it("reads a page that says something else when it is told to, and learns the spacing of an ordinary one", async () => {
+    const page = await write(), other = ["pack my box with five dozen", "liquor jugs and mend it", "B D F G J K P Q R S", "9 8 7"];
+    expect(readPhoto(page.data, page.w, page.h, other, reader, "p1", undefined, false, cutter)).toMatchObject({ ok: false, why: "other-text" });
+    expect(readPhoto(page.data, page.w, page.h, other, reader, "p1", undefined, true, cutter).ok).toBe(true);
+    expect(good(read(page)).rhythm!.pairs.length).toBeGreaterThan(20);
+  });
+});
+
 describe("how sure we are", () => {
   const fine: Match = { at: 0, ch: "a", pieces: [1], line: 0, chance: 0.98, whole: 0.97, place: 0.8, belief: 0.99, clear: 0.9998 };
   /** As if it stood on a good page, with good neighbours, all found, and nothing left over. */

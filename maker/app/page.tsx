@@ -12,7 +12,7 @@ import { CODE, NAME, pageMeta, PERSON, SITE } from "@/lib/site";
 
 export const metadata = pageMeta(
   "/", "Handwriting to font from a photo, free",
-  "Make your own font from a photo of six handwritten lines or an old letter. No template to print, no account, free. The photo stays on your device.",
+  "Make your own font from a photo of six handwritten lines or an old letter. No template, no account, free. Then write cards, notes and labels with it.",
 );
 
 const hand = (name: number | string) => ({ fontFamily: `"Hand ${name}"` }), unwritten = new RegExp(`([^${COPY_LINES[0]}]+)`);
@@ -23,7 +23,7 @@ const PROOF: [shown: ReactNode, says: string][] = [
     "One slider makes your writing neater. It puts the letters on the line and evens out their height and thickness, but they keep their shapes.",
   ],
   [<span key="" style={hand(2)}>Mississippi, coffee, book</span>, "Letters you wrote twice take turns, so a double letter never looks stamped."],
-  [<span key="" style={hand(11)}>mañana, façade, Übung, Århus</span>, "Letters with accents are built from your own letters, for the European languages in Latin script, Turkish and Vietnamese. So are quotes, dashes and currency signs."],
+  [<span key="" style={hand(11)}>mañana, façade, Übung, Århus</span>, "Letters with accents are built from your own letters, for the European languages in Latin script, Turkish and Vietnamese. Quotes, dashes and currency signs are made to match, from your letters or with your pen."],
   [
     <span key="" style={hand("one line")}>{ONE_LINE.text.split(unwritten).map((part, i) => (i % 2 ? <span key={i} className="rounded-sheet bg-wash text-soft">{part}</span> : part))}</span>,
     "This font was made from the first line alone. The paler characters were not in it, so the app made them up in the same style. It marks them for you, and you can write them yourself at any time.",
@@ -32,10 +32,10 @@ const PROOF: [shown: ReactNode, says: string][] = [
 ];
 const QUESTIONS: [q: string, a: string, more?: [says: string, href: string]][] = [
   ["Is it really free?", "Yes. There is no paid version, no account and no limit on fonts or letters. The source code is open too."],
-  ["May I use the font commercially?", "Yes. It is your handwriting and your font. Use it for books, cards, shirts or anything else you sell."],
-  ["Where does my photo go?", "Nowhere. The photo is read by your own browser, on your phone or computer. Your fonts are kept in this browser until you delete them, and you can save them as a file. You can check this: open the page, switch off the internet, and make your font.", ["How to check it", "/privacy/#check"]],
+  ["May I use the font commercially?", "Yes. It is your handwriting and your font. Use it for books, cards, shirts or anything else you sell. If it is somebody else’s handwriting, such as an old letter, ask them or their family first."],
+  ["Where does my photo go?", "Nowhere. The photo is read by your own browser, on your phone or computer. Your fonts are kept in this browser too. Browsers sometimes clear such data, Safari after seven days of use without a visit, so save a backup. You can check this: open the page, switch off the internet, and make your font.", ["How to check it", "/privacy/#check"]],
   ["Does it work in Word?", "Word on Windows and on a Mac uses the fonts installed on the computer, so install yours first. Then turn on Use Contextual Alternates for your text, and your letters take turns. Google Docs and Word in the browser do not take fonts of your own.", ["Use the font in Word", "/guides/word-and-google-docs/"]],
-  ["Where else can I use it?", "You get ordinary font files (TTF, OTF and WOFF2), the kind that Pages, Photoshop, Procreate, Goodnotes, Cricut Design Space, Canva with a paid plan and websites take. On an iPhone or iPad you install the font from this page. Android itself cannot install fonts: there you type on this page and save your words as a picture, and a few apps such as Phonto open the font file. We have not tried every device and program ourselves, so tell us if something does not work.", ["Report a problem", `${CODE}/issues`]],
+  ["Where else can I use it?", "You get ordinary font files (TTF, OTF and WOFF2), the kind that Pages, Photoshop, Procreate, Goodnotes, Cricut Design Space, Canva with a paid, Education or Nonprofits plan and websites take. On an iPhone or iPad you install the font from this page. Android itself cannot install fonts: there you type on this page and save your words as a picture, and a few apps such as Phonto open the font file. We have not tried every device and program ourselves, so tell us if something does not work.", ["Report a problem", `${CODE}/issues`]],
   ["Can it turn typed text into my handwriting?", "Yes. Make your font once, then type or paste your text on this site and save it as a picture, or print it. You can also save only the words, without paper, and put them on a photo. A picture has room for about 300 words, and a printed text can have as many pages as it needs.", ["Text to handwriting", "/text-to-handwriting/"]],
   ["Does it work with joined-up writing?", "Partly. Letters that touch are cut apart, and the app asks you about those it is not sure of. The font keeps your letters separate and does not join them again. If you join most letters, write them one by one on the printed sheet.", ["More about joined-up writing", "/guides/letters-that-look-written/"]],
   ["What if my writing is hard to read?", "You can make the font neater with a slider, but the shapes of the letters stay yours. If one letter is hard to read, open it, write it again on the screen and leave out the old one."],
@@ -59,7 +59,7 @@ function CardExamples({ items }: { items: Design[] }) {
 
 export default function Home() {
   const data = [
-    { "@type": "WebApplication", name: NAME, url: SITE, applicationCategory: "DesignApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, isAccessibleForFree: true, license: `${CODE}/blob/main/LICENSE`, author: PERSON, description: "Turns a photo of six handwritten lines into a font, in the browser." },
+    { "@type": "WebApplication", name: NAME, url: SITE, applicationCategory: "DesignApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, isAccessibleForFree: true, license: `${CODE}/blob/main/LICENSE`, author: PERSON, description: `Turns a photo of six handwritten lines into a font, in the browser${CARDS ? ", and makes cards, labels and pictures in that handwriting" : ""}.` },
     { "@type": "FAQPage", mainEntity: QUESTIONS.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })) },
   ];
   return (
@@ -73,18 +73,19 @@ export default function Home() {
           <div className="mx-auto max-w-6xl py-8 pr-4 pl-9 sm:px-8 sm:pl-24 xl:pl-20">
             <h1 className="written text-[3rem] leading-[4rem] font-normal text-ink sm:text-[5rem] sm:leading-[6rem]" style={hand(2)}><span>Turn your handwriting</span> <span>into a font</span></h1>
             <p className="mt-8 max-w-2xl bg-paper/80 text-lead">From handwriting to font with one photo: copy six short lines onto any paper, take the picture, and type in your own handwriting. Make your own font without a template or an account, for free. The photo never leaves your device.</p>
+            <p className="mt-6"><Link href="/make/" className="button">Make my font</Link></p>
           </div>
         </section>
         <div className="mx-auto max-w-6xl px-4 sm:px-8">
-          <div className="mt-5 flex flex-wrap items-center gap-x-4">
+          <OtherApp className="mt-6" />
+          <section aria-label="Make your font" className="pt-4 pb-10"><HomeSteps /></section>
+          <div className="flex flex-wrap items-center gap-x-4 pb-10">
             <Link href="/make/" className="link font-bold">Open saved fonts</Link>
             <span className="text-small text-soft">Use your handwriting again or open a backup from another device.</span>
           </div>
-          <OtherApp className="mt-6" />
-          <section aria-label="Make your font" className="pt-4 pb-16"><HomeSteps /></section>
           <section className="py-12">
             <h2 className="text-large">Try a finished one</h2>
-            <p className="mt-2 mb-8 max-w-2xl">Six people’s handwriting, made into fonts with this tool from the characters of the six lines. Type anything.</p>
+            <p className="mt-2 mb-8 max-w-2xl">Six people’s handwriting, made into fonts with this tool from the characters of the six lines. They wrote on a tablet, so no photo was involved. Type anything.</p>
             <TryIt />
           </section>
           {CARDS && <section className="border-t border-rule py-12" aria-labelledby="card-examples">
@@ -116,13 +117,13 @@ export default function Home() {
               {/* eslint-disable-next-line @next/next/no-img-element -- plain files, no server that could resize */}
               <figure><img src="/tests/letter-w0080.webp" width={1100} height={447} loading="lazy" decoding="async" className="h-auto w-full rounded-sheet" alt="Lines of slanted, joined-up handwriting on white paper. They begin: Our London business is good, but Vienna and Berlin are quiet." /><figcaption className="mt-2 text-small text-soft">The page, from the <a href="https://doi.org/10.25380/iastate.10062203">CSAFE Handwriting Database</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</figcaption></figure>
               {/* eslint-disable-next-line @next/next/no-img-element -- plain files, no server that could resize */}
-              <figure><img src="/tests/words-w0080.webp" width={1100} height={426} loading="lazy" decoding="async" className="h-auto w-full rounded-sheet" alt="In the same handwriting: Dear Anna, the jam was lovely, thank you! We’ll visit on Sunday, July 14, and bring a box of quinces. Love, Kim" /><figcaption className="mt-2 text-small text-soft">New words in the font made from it</figcaption></figure>
+              <figure><img src="/tests/words-w0080.webp" width={1100} height={412} loading="lazy" decoding="async" className="h-auto w-full rounded-sheet" alt="In the same handwriting: Dear Anna, the jam was lovely, thank you! We’ll visit on Sunday, July 14, and bring a box of quinces. Love, Kim" /><figcaption className="mt-2 text-small text-soft">New words in the font made from it</figcaption></figure>
             </div>
             <p className="mt-6 max-w-2xl"><Link href="/font-from-old-letters/">Make a font from old letters, cards or recipes</Link>, with the pages that went less well.</p>
           </section>
           <section className="py-12">
             <h2 className="text-large">How well it reads</h2>
-            <p className="mt-2 max-w-2xl">We made {SIX.photos} test photos by computer, from the pen strokes of 20 people the app had never seen. It got {share(SIX.right, SIX.characters)} of the characters right before anybody mended anything, and {SIX.perfect} of the {SIX.photos} fonts had no mistake. When it is unsure, it asks you. Small, light pencil on lined paper still fails.</p>
+            <p className="mt-2 max-w-2xl">We made {SIX.photos} test photos by computer, from the pen strokes of 20 people. The networks never learned from their writing, but we tuned the app on other photos of it. It got {share(SIX.right, SIX.characters)} of the characters right before anybody mended anything, and {SIX.perfect} of the {SIX.photos} fonts had no mistake. When it is unsure, it asks you. Light shadows, folds and coloured paper hardly matter. Small letters in thick marker still go wrong.</p>
             <p className="mt-4 max-w-2xl"><Link href="/accuracy/">All test results</Link>, with three other free tools on the same pictures.</p>
           </section>
           <section className="py-12">

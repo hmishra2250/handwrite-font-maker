@@ -2,7 +2,8 @@ import type { PhotoRead } from "../photo";
 import { readText } from "../photo/align";
 import { apply, percentile } from "../photo/raster";
 import type { SheetRead } from "../sheet/read";
-import type { Advice, PageRead } from "./ask";
+import { SMALL, TAILED, TALL } from "../scale";
+import type { Advice, PageRead, ReadProblem } from "./ask";
 import type { Picture } from "./picture";
 
 type Read = Extract<PhotoRead, { ok: true }>;
@@ -41,11 +42,15 @@ export async function pageOf(read: Read, photo: Picture, id: string, lines: read
   };
 }
 
-/** What the app keeps of a printed sheet that was read: the page seen straight from above, and the boxes left empty. */
-export async function sheetPageOf({ letters, picture: { w, h, rgba } }: Extract<SheetRead, { ok: true }>, id: string): Promise<PageRead> {
+/** From this share of faint letters on a printed sheet on we say so, and from the second on it has to be taken again. Of fourteen dark photos, the good ones had at most 8 in 100 and the three bad ones 20, 78 and 90. */
+const DARK = [0.15, 0.5];
+/** What the app keeps of a printed sheet that was read: the page seen straight from above. */
+export async function sheetPageOf({ letters, picture: { w, h, rgba } }: Extract<SheetRead, { ok: true }>, id: string): Promise<PageRead | { problem: ReadProblem }> {
+  const faint = letters.filter((l) => l.flags?.includes("faint")).length / Math.max(8, letters.length);
+  if (faint > DARK[1]) return { problem: "unclear-sheet" };
   const canvas = new OffscreenCanvas(w, h);
   canvas.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(rgba), w, h), 0, 0);
-  return { page: { id, kind: "sheet", w, h, scan: await canvas.convertToBlob({ type: "image/jpeg", quality: 0.88 }) }, letters, missing: [], advice: [] };
+  return { page: { id, kind: "sheet", w, h, scan: await canvas.convertToBlob({ type: "image/jpeg", quality: 0.88 }) }, letters, missing: [], advice: faint > DARK[0] ? ["dark-sheet"] : [] };
 }
 
 /** The colour of the pen: the usual colour of the darkest part of the strokes. */
@@ -63,7 +68,7 @@ function penColour({ frame }: Read, photo: Picture): [number, number, number] {
   return mid.map((v) => Math.round(Math.max(0, (v - low * 0.55) * k))) as [number, number, number];
 }
 
-function adviceFor({ frame, pieces, letters }: Read, photo: Picture): Advice[] {
+function adviceFor({ frame, letters }: Read, photo: Picture): Advice[] {
   const out: Advice[] = [], [ax, ay] = apply(frame.toPhoto, frame.ink.w / 2, frame.ink.h / 2), [bx, by] = apply(frame.toPhoto, frame.ink.w / 2 + 1, frame.ink.h / 2), zoom = Math.hypot(bx - ax, by - ay);
   // How tall a usual letter was in the photo itself, before it was brought to a common size.
   if (frame.size * zoom < 24) out.push("small");
@@ -72,7 +77,9 @@ function adviceFor({ frame, pieces, letters }: Read, photo: Picture): Advice[] {
   // A soft photo that was read well needs no second one.
   const soft = softness(frame), doubts = letters.filter((l) => l.sure < 0.7).length;
   if ((soft > 0.7 || (soft > 0.5 && doubts > 0.08 * letters.length)) && frame.size * zoom >= 24) out.push("blurry");
-  if (pieces.list.length && letters.filter((l) => l.flags?.includes("touching")).length > letters.length * 0.55) out.push("crowded");
+  // Only small letters are ever joined. Capitals and digits stand alone in the lines to copy.
+  const joins = letters.filter((l) => (SMALL + TALL + TAILED).includes(l.ch));
+  if (joins.length > 9 && joins.filter((l) => l.flags?.includes("touching")).length > joins.length * 0.65) out.push("crowded");
   return photo.w ? out : [];
 }
 

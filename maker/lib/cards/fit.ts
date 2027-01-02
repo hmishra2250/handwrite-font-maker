@@ -45,6 +45,21 @@ function wrap(text: string, size: number, width: number, measure: Measurer): str
   return lines;
 }
 
+/** Breaks the lines of each paragraph so that they come out about equally long, with as many lines as before: no word is left alone on the last one. */
+function balanced(text: string, size: number, width: number, measure: Measurer): string[] | null {
+  const lines: string[] = [];
+  for (const paragraph of text.split("\n")) {
+    let best = wrap(paragraph, size, width, measure);
+    if (!best) return null;
+    for (let low = width / 2, high = width, i = 0; best.length > 1 && i < 8; i++) {
+      const mid = (low + high) / 2, narrow = wrap(paragraph, size, mid, measure);
+      if (narrow?.length === best.length) { best = narrow; high = mid; } else low = mid;
+    }
+    lines.push(...best);
+  }
+  return lines;
+}
+
 /** Whole words and explicit blank lines survive fitting. Failing never clips or invents content. */
 export function fitText(text: string, box: Box, maxSize: number, align: "left" | "center", measure: Measurer): FittedText | null {
   const message = normalMessage(text);
@@ -58,6 +73,7 @@ export function fitText(text: string, box: Box, maxSize: number, align: "left" |
     const asc = Math.max(size * .65, ...metrics.map((m) => m.ascent)), desc = Math.max(size * .15, ...metrics.map((m) => m.descent));
     const leading = Math.max(size * 1.2, asc + desc + size * .1), height = asc + desc + (lines.length - 1) * leading;
     if (height > box.h - 4) continue;
+    if (align === "center") balanced(message, size, box.w - 4, measure)!.forEach((line, i) => { lines[i] = line; metrics[i] = measure(line, size); });
     const top = box.y + (box.h - height) / 2;
     return { size, lines: lines.map((text, i) => {
       const m = metrics[i], width = m.left + m.right, x = box.x + (align === "left" ? 2 : (box.w - width) / 2) + m.left;

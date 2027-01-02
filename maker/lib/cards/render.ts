@@ -1,9 +1,12 @@
 import type { CardImage, Design, Shape } from "./options";
 import { drawSlot, photoLayout } from "./layout";
 import { backgroundOf, drawArt } from "./art";
-import { cardGeometry, fitText, normalMessage, WIDTH } from "./fit";
+import { cardGeometry, fitText, heightFor, normalMessage, WIDTH } from "./fit";
 
 export type CardOptions = { design: Design; shape: Shape; message: string; family: string; photos?: readonly (CardImage | undefined)[]; credit?: string };
+
+/** Cards that end in one plain colour below. The striped border of the air mail card does not. */
+const runsOn = (design: Design) => design === "sunrise" || design === "fireworks" || (design !== "stamp" && !!photoLayout(design, heightFor("post")));
 
 type Geometry = ReturnType<typeof cardGeometry>;
 function paintInk(g: CanvasRenderingContext2D, { message, family, credit }: CardOptions, geo: Geometry): boolean {
@@ -49,7 +52,16 @@ export function renderCardLayer(canvas: HTMLCanvasElement, options: CardOptions,
   if (layer === "ink") return paintInk(g, { ...options, credit: undefined }, geo);
   if (layer === "art") {
     g.fillStyle = backgroundOf(options.design); g.fillRect(0, 0, WIDTH, geo.height);
-    g.save(); drawArt(g, options.design, geo.artHeight); g.restore();
+    g.save(); g.beginPath(); g.rect(0, 0, WIDTH, geo.artHeight); g.clip(); drawArt(g, options.design, geo.artHeight); g.restore();
+    // The strip for the credit goes on in the colour the art ends with. The four tiles of grid end in two colours.
+    const rest = geo.height - geo.artHeight;
+    if (rest && runsOn(options.design)) {
+      g.save(); g.imageSmoothingEnabled = false;
+      const strip = (from: number, x: number) => g.drawImage(canvas, from, geo.artHeight - 1, 1, 1, x, geo.artHeight, WIDTH - x, rest);
+      strip(12, 0);
+      if (options.design === "grid") strip(WIDTH - 12, WIDTH / 2);
+      g.restore();
+    }
     return true;
   }
   const slot = photoLayout(options.design, geo.artHeight)?.slots[layer];

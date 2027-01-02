@@ -17,7 +17,8 @@ export function inkOf(light: AnyMap, reach: number, inside?: Mask): { ink: MapF;
       if (inside && !inside.on.d[m! + Math.min(inside.on.w - 1, Math.floor(x / inside.step))]) continue;
       const X = Math.min(paper.w - 1, Math.max(0, (x - shift) / k)), x0 = Math.min(paper.w - 2, Math.floor(X)), fx = X - x0, j = row + x0;
       const p = (paper.d[j] * (1 - fx) + paper.d[j + 1] * fx) * (1 - fy) + (paper.d[j + paper.w] * (1 - fx) + paper.d[j + paper.w + 1] * fx) * fy;
-      ink.d[i] = 1 - light.d[i] / Math.max(8, p);
+      // Pure white paper must not look like a place outside the sheet.
+      ink.d[i] = 1 - light.d[i] / Math.max(8, p) || 1e-6;
     }
   }
   const every = Math.max(1, Math.round(ink.d.length / 40000)), some: number[] = [];

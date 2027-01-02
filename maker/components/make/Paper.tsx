@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { isBasic } from "@/lib/studio/chars";
+import { plain } from "@/lib/studio/plain";
 import { fontsOf, hand, readyForCard } from "@/lib/studio/hand";
 import { type as setText, HELLO, useStudio } from "@/lib/studio/store";
 import { once } from "./bits";
@@ -35,13 +37,12 @@ function Printed({ text, ruled, style, ruling }: { text: string; ruled: boolean 
     <div aria-hidden="true" className="hidden print:block">
       {/* Browsers print the address and the date into the margin of a page. Without one, the text has to keep its distance itself. */}
       <style>{"@supports (box-decoration-break: clone) { @page { margin: 0 } }"}</style>
-      {ruled && <div className="ruled fixed inset-0 [print-color-adjust:exact]" style={ruling}><div className="absolute inset-y-0 left-16 w-px bg-margin" /></div>}
-      <div className="paper-text relative box-decoration-clone py-16 pr-10 pl-24" style={style}>{text}</div>
+      {/* In Chrome and Firefox the ruling is on every page by itself. Safari needs it behind the text (globals.css). */}
+      {ruled && <div className="ruled ruled-pages fixed inset-0 [print-color-adjust:exact]" style={ruling}><div className="absolute inset-y-0 left-16 w-px bg-margin" /></div>}
+      <div className={`paper-text relative box-decoration-clone py-16 pr-10 pl-24 ${ruled ? "ruled-text" : ""}`} style={{ ...style, ...ruling }}>{text}</div>
     </div>
   );
 }
-/** Word and PDF files bring line breaks, joined letters such as "ﬁ" and hidden signs of their own. */
-const plain = (text: string) => text.replace(/\r\n?|[\v\f\u2028\u2029]/g, "\n").replace(/[\ufb00-\ufb06]/g, (c) => c.normalize("NFKC")).replace(/[\u00ad\u200b\ufeff]/g, "");
 /** Pastes through the browser, so that the undo of the text box still works. */
 function paste(e: React.ClipboardEvent) {
   const text = e.clipboardData.getData("text/plain"), clean = plain(text);
@@ -53,8 +54,8 @@ const never = () => () => {}, canShare = () => matchMedia("(pointer: coarse)").m
 const Some = ({ of }: { of: string[] }) => <><b className="text-ink [word-spacing:.3em]">{(of.length > 8 ? of.slice(0, 7) : of).join(" ")}</b>{of.length > 8 && ` and ${of.length - 7} more`}</>;
 
 /** Ruled paper to type on in the person's own handwriting, and the tools for it. On a phone only the paper stays in view. */
-export function Paper({ onWrite, cardOpen = false }: { onWrite: (chars: string[]) => void; cardOpen?: boolean }) {
-  const { text, project: { id, letters, off = [] } } = useStudio((s) => s.work!), h = hand.use(), [chosen, setSize] = useState<number>(), [fits, setFits] = useState<number>(), size = chosen ?? fits ?? USUAL, [ink, setInk] = useState<keyof typeof INKS>("violet"), [on, setOn] = useState<On>("lined"), ruled = on === "lined", bare = on === "none", [typed, setTyped] = useState("");
+export function Paper({ onWrite, cardOpen = false, more }: { onWrite: (chars: string[]) => void; cardOpen?: boolean; /** Where the rarer tools go. */ more: HTMLElement | null }) {
+  const { text, project: { id, letters, off = [] } } = useStudio((s) => s.work!), saved = useStudio((s) => s.saved), h = hand.use(), [chosen, setSize] = useState<number>(), [fits, setFits] = useState<number>(), size = chosen ?? fits ?? USUAL, [ink, setInk] = useState<keyof typeof INKS>("violet"), [on, setOn] = useState<On>("lined"), ruled = on === "lined", bare = on === "none", [typed, setTyped] = useState("");
   const { line, style, ruling } = written(size, fontsOf(h), INKS[ink]), column = useRef<HTMLDivElement>(null), shares = useSyncExternalStore(never, canShare, () => false);
   useEffect(() => {
     // The first look at the font must not tear a long word apart on a narrow phone.
@@ -74,7 +75,7 @@ export function Paper({ onWrite, cardOpen = false }: { onWrite: (chars: string[]
   return (
     <>
       <section aria-label="Your font" className={`no-print relative overflow-y-auto bg-paper has-[textarea:focus-visible]:outline-3 has-[textarea:focus-visible]:outline-ink has-[textarea:focus-visible]:-outline-offset-3 max-lg:sticky max-lg:top-0 max-lg:z-10 max-lg:h-[36svh] max-lg:border-b max-lg:border-rule lg:min-h-0 lg:flex-1 ${ruled ? "ruled" : ""}`} style={{ ...ruling, ...(bare && NO_PAPER), backgroundAttachment: "local" }}>
-        <div className="relative grid min-h-full py-8 pr-4 pl-9 sm:pr-10 sm:pl-24">
+        <div className="relative grid min-h-full grid-cols-[minmax(0,1fr)] py-8 pr-4 pl-9 sm:pr-10 sm:pl-24">
           {ruled && <div aria-hidden="true" className="absolute inset-y-0 left-6 w-px bg-margin sm:left-16" />}
           <textarea
             value={text} onChange={(e) => setText(e.target.value)} onPaste={paste} aria-label="Type here to see your handwriting" placeholder="Type here" spellCheck={false} autoCapitalize="off" autoCorrect="off"
@@ -83,7 +84,7 @@ export function Paper({ onWrite, cardOpen = false }: { onWrite: (chars: string[]
           {/* Gives the text box its height. */}
           <div ref={column} aria-hidden="true" className="paper-text invisible col-start-1 row-start-1" style={style}>{text + "\n\u200b"}</div>
         </div>
-        {h.broken && <p className="absolute inset-x-4 bottom-4 rounded-control bg-mark p-3 text-center">The last change could not be shown. Undo it, or reload the page: your work is saved.</p>}
+        {h.broken && <p className="absolute inset-x-4 bottom-4 rounded-control bg-mark p-3 text-center">The last change could not be shown. Undo it{saved === "saved" ? ", or reload the page: your work is saved" : ""}.</p>}
       </section>
       {!cardOpen && <Printed text={text} ruled={ruled} {...written(size * 0.6, fontsOf(h), INKS[ink === "white" ? "black" : ink])} />}
       <div className="no-print flex flex-wrap items-center gap-x-4 gap-y-1 border-rule bg-paper px-4 py-1.5 sm:px-6 lg:border-t">
@@ -103,9 +104,9 @@ export function Paper({ onWrite, cardOpen = false }: { onWrite: (chars: string[]
           <option value="plain">Plain paper</option>
           <option value="none">No paper</option>
         </select>
-        {shares && <button className={LINK} disabled={!text.trim()} onClick={(e) => picture(e, true)}>Share as picture</button>}
-        <button className={LINK} disabled={!text.trim()} onClick={(e) => picture(e, false)}>Save as picture</button>
-        <button className={LINK} disabled={!text.trim()} onClick={once(() => window.print())}>Print</button>
+        {shares && <button className={LINK} disabled={!text.trim() || !h.family} onClick={(e) => picture(e, true)}>Share as picture</button>}
+        <button className={LINK} disabled={!text.trim() || !h.family} onClick={(e) => picture(e, false)}>Save as picture</button>
+        <button className={LINK} disabled={!text.trim() || !h.family} onClick={once(() => window.print())}>Print</button>
         {madeUp.length + absent.length > 0 && (
           <p className="basis-full text-small text-soft">
             {madeUp.length > 0 && <span className="mr-4">Made up in your style: <Some of={madeUp} /></span>}
@@ -114,13 +115,13 @@ export function Paper({ onWrite, cardOpen = false }: { onWrite: (chars: string[]
           </p>
         )}
       </div>
-      <Destinations imageProblem={!text.trim() ? "Type some words on the paper first." : absent.length ? "Replace the missing characters before saving an image." : ""}
+      {more && createPortal(<><Destinations imageProblem={!text.trim() ? "Type some words on the paper first." : absent.length ? "Replace the missing characters before saving an image." : ""}
         picture={async () => {
           const current = hand.get();
           if (!readyForCard(current, id) || current.generation !== h.generation) throw new Error("Wait for your handwriting to finish loading.");
           await savePicture(text, { fonts: fontsOf(current), ink: INKS[ink], on: "none", size, line, wide: column.current!.clientWidth }, false);
         }} />
-      <Labels />
+      <Labels /></>, more)}
     </>
   );
 }

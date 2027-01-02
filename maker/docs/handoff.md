@@ -1,89 +1,45 @@
-# Launch handoff
+# For developers
 
-Continue [PR #1](https://github.com/hmishra2250/handwrite-font-maker/pull/1). The PR description carries the current revision, preview URL, test results and remaining manual checks. The [product scope](card-library.md) is the acceptance contract. The [README](../../README.md) explains the supported outputs, limitations and release switches.
+`maker/` is the website: a Next.js app that builds to plain files in `maker/out/`. There is no server. The folders outside `maker/` are an [earlier version](../../docs/ALPHA-HANDOFF.md) that nobody maintains.
 
-The launch promise is to make a handwriting font once and reuse it for cards, labels and other apps. Preserve saved fonts through later visits and make backup and restore easy to find. Cloud accounts and cross-device sync are outside the current implementation.
-
-## Where to work
-
-`maker/` contains the browser application and builds to static files in `maker/out/`. The folders outside it contain an earlier application with a backend and logins. Run commands from `maker/` and check the deployment root before interpreting build failures.
-
-Keep the app and engine in this repository for this release. Their boundaries already allow separate review and testing. Consider extracting a package when a second consumer needs the engine and its public interface can be supported independently.
-
-| Area | Entry points and responsibility |
+| Area | Where |
 |---|---|
-| Capture and engine | `lib/photo`, `lib/glyphs`, `lib/suggest`, `lib/font` handle image processing, glyphs and portable font files. Trained models ship in `public/`. |
-| Background execution | `lib/studio/client.ts`, `ask.ts` and `worker.ts` define requests and run computation away from the UI. |
-| Saved fonts | `lib/studio/store.ts` tracks open work. `shelf.ts` stores it in IndexedDB. `components/make/save.ts` exports and restores project backups. |
-| Navigation and reuse | `components/make/Studio.tsx`, `Start.tsx` and `Desk.tsx` handle capture, saved-font selection and the work area. |
-| Cards | `lib/cards` owns catalog, fitting, composition, crops and exports. `components/make/CardComposer.tsx` and related components own the editor. |
-| Other outputs | `components/make/Destinations.tsx`, `Labels.tsx` and the use-your-handwriting guide cover portable fonts, transparent words and cut-apart labels. |
-| Automated validation | `tests/`, `tools/card-examples.mjs` and the repository's `.github/workflows/verify.yml` cover engine, browser journeys and sample composition fits. |
+| Reading a photo | `lib/photo`, and `lib/sheet` for the printed sheet |
+| Letters, spacing, accents, made-up letters | `lib/glyphs`, `lib/suggest` |
+| Font files | `lib/font` |
+| Work off the main thread | `lib/studio/client.ts`, `ask.ts`, `worker.ts` |
+| The open font, undo, saving | `lib/studio/store.ts`, `shelf.ts` (IndexedDB), `components/make/save.ts` (backup files) |
+| Screens of the app | `components/make`: `Studio.tsx` decides which one is open |
+| Cards and labels | `lib/cards`, `lib/labels.ts`, `components/make/Card*.tsx`, [the designs](card-library.md) |
+| Tests | `tests` (units), `tests/e2e` (browser) |
 
-## Font ownership and recovery
+## Things to keep
 
-Fonts save in the current browser and site origin. A different browser profile, device or deployment origin has its own storage. Clearing site data can remove local work. Storage-denied cases must say that the font has not been saved and offer a backup.
+- Nothing a visitor writes, types or photographs leaves the browser. The browser tests fail when a page asks another address for anything.
+- When a font could not be saved, the page says so and offers a backup.
+- A backup that is older than the font in the browser never replaces it. Both stay.
+- Never change the format of the storage or of `.handwriting` files without reading the old one. A newer file says so with a higher number in `handwriting`, and older builds then ask the visitor to reload.
+- The numbers on `/accuracy/` are counted from the files in `public/tests`. `tests/results.test.ts` holds them against each other.
 
-- A `.handwriting` backup preserves editable work, including source scans, glyph data and paper text. Treat the file as private. Open it through the backup import to continue in this app on another device or after losing browser storage.
-- A TTF or another font format lets someone type their handwriting in compatible destination apps. It does not carry the editable source project back into the maker.
-- PNG and PDF outputs carry the rendered content. Card exports must exclude source scans, hidden photos and project data. Experimental layered PDFs contain bitmap handwriting and may import differently across apps.
-- Opening an older backup must preserve a newer local font. The existing import compares the stored project and creates another project when needed.
-
-The app has no automatic cloud sync or connected Canva account. The Canva flow downloads a file and gives manual import instructions. Destination account eligibility and import fidelity require checks in that destination. Keep the guide honest about which outputs remain editable.
-
-## Decision on accounts
-
-Keep the first font and every local reuse available without signing in. During the pilot distinguish a discovery problem from a sync problem. Ask people to find their handwriting again unaided. Then check whether they needed it in another browser and whether a backup worked for them. Record failures and lost work separately.
-
-If automatic recovery across devices becomes a priority, offer **Sync this font** after someone has created it. An account should earn its place by recovering real work. The acceptance criteria for that separate change are as follows.
-
-- Sign-in alone uploads nothing. Let the owner choose individual fonts, show exactly which data will leave the device and keep original scans and paper text out by default. A font without scans should make clear which source-editing features are unavailable. Exclude card drafts.
-- Keep local editing available offline. Distinguish local save, queued changes, synced and sync failure. Never replace divergent work silently. Offer both versions and fail safely if the connection drops.
-- Test recovery on a second device, separation between two accounts on a shared device, sign-out with unsynced edits, revoked access, deletion across devices and independent backup downloads. Document retention and update all local-only privacy claims before enabling any uploads.
-
-## Run and validate
-
-Use Node 22 or newer. Install dependencies and produce a fresh static build before browser tests.
+## Test
 
 ```sh
 cd maker
 npm ci
-npm run typecheck
-npm run lint
-npm test
-npm run build
-npm run e2e
+npm run typecheck && npm run lint && npm test
+npm run build && npm run e2e
 ```
 
-The browser suite uses installed Google Chrome by default. Use `PW_CHANNEL="" npm run e2e` after installing Playwright Chromium with `npx playwright install chromium` when Chrome is unavailable. Set `E2E_PORT` to an unused port if a development server is already running. Keep the feature environment identical between the build and its tests.
+The browser tests run on the finished site and use Google Chrome. Without it, run `npx playwright install chromium` and then `PW_CHANNEL="" npm run e2e`. They start a server of their own. If the port is taken, set `E2E_PORT` to another one. To test a site that is already running, set `E2E_BASE_URL`. Build and test with the same `NEXT_PUBLIC_` switches.
 
-```sh
-node tools/serve.mjs out 3160
-```
+## Before a release
 
-Open `http://localhost:3160/#card-examples` to inspect the library. Capture the supplied `public/example.jpg`, name the font, save a backup and make a card. Return through the saved-font list and compose another card without scanning. Restore the backup in a fresh browser context. Check that corrupt backups produce useful feedback and leave current work intact.
+1. Set `NEXT_PUBLIC_SITE` to the final address. The build warns when it is missing. Links for search engines, the sitemap and share pictures use it.
+2. Look up in the hosting settings which folder is built (it must be `maker/`), which branch is the live one, and whether it is published by itself. If it is, **merging to that branch is the launch.**
+3. Write down which deployment to go back to. Undoing the merge in git does not bring the old site back, because before it there was no `maker/` on `main`.
+4. Settle the address before anybody gets a link. Fonts are kept for one web address. If the app was ever live at another one, keep `/make/` open there, with a note to save a backup and open it at the new address, and redirect only the other pages.
+5. If the site takes over the address of the earlier version, redirect `/help/install-fonts` to `/guides/`, `/mobile` to `/make/` and `/pricing` to `/` in the hosting settings. A static export cannot do that itself.
+6. After publishing, open the home page, `/make/`, `/accuracy/` and a wrong address. Check that the canonical address of the home page is the live one, and that the source links on `/how-it-works/` open. They point to `main`.
+7. Not covered by any test here: real phones and their cameras, sharing from a phone, Word, Windows, Goodnotes, and sheets and labels on real paper. Say what was tried.
 
-Run `node tools/card-examples.mjs` when changing designs, geometry or example art. It regenerates sample assets and checks the supported sample font, shape and credit combinations. Review the generated changes before including them in the PR.
-
-## Release checks
-
-Use the PR's fresh check results for the actual revision being released. A successful local build does not establish the preview configuration or physical device behavior.
-
-1. Confirm the preview builds `maker/` and serves `out/` as static output. Verify the home page, `/make/`, the destination guide and model files. Shared hosting settings affect future deployments and require deliberate review.
-2. Check first-time capture and returning saved fonts at phone and desktop sizes. Download a backup, restore it in another browser context and verify that the restored font can make a new card.
-3. Check all layouts, photo replacement and reordering, crop preservation, long and unsupported text, exact saved PNG, credit defaults, Back navigation and discard confirmation. Verify offline capture and export after loading the app.
-4. On physical phones, test a real handwriting photo, download and supported native sharing. Browser emulation does not establish camera quality or native share behavior.
-5. Print labels on A4 and US Letter at 100% scale. Measure a cut label and check overflow. Test destination font and image imports with synthetic assets. Record which device, app and account tier were observed.
-6. Record any remaining gaps in the PR. Resolve data loss, private-data exposure or wrong-font output before release. Keep experimental PDF claims consistent with observed behavior.
-
-## Recovery during release
-
-Rebuild with the switches documented in the README when isolating a failing feature. `NEXT_PUBLIC_CARDS=launch` reduces the library, `core` keeps the core card flow and `off` produces the font maker alone. Individual feature switches can disable optional photo, print, story, credit, layers or remembered-design behavior. Verify the selected build before deploying it.
-
-If a deployed revision causes a core regression, restore the previous verified deployment through the hosting provider's rollback process. Confirm the revision and site origin before promotion. Redeploying static files does not restore deleted browser data. Preserve the existing IndexedDB schema and backup format during emergency fixes.
-
-## Learn whether people keep using it
-
-The scoped pilot follows ten consenting people doing a real task. Record unaided font creation, an output they actually keep, destination import success and a distinct later use by day 30. The decision rule is at least eight unaided completions and three later uses. Record using the font in another app separately from returning to Cards. Missing replies remain unknown.
-
-Capture task category and friction without collecting private handwriting, recipients or card text. Improve capture and reuse failures before expanding the library. Arrange pilot participation explicitly. The current app has no usage telemetry or automatic outreach.
+If something important breaks, go back to the earlier deployment. Saved fonts stay in the visitors' browsers. `NEXT_PUBLIC_CARDS=launch`, `core` or `off` builds the site with fewer cards or none (see the [README](../../README.md)).

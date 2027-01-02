@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CardImage } from "@/lib/cards/options";
 import { readCardPhoto } from "@/lib/cards/photo";
 import { PhotoButton } from "./PhotoInput";
+import { Slider } from "./Slider";
 
 const CAPACITY = 6;
 const ACCEPT = "image/jpeg,image/png,image/webp";
@@ -10,7 +11,7 @@ const release = (canvas: HTMLCanvasElement) => { canvas.width = canvas.height = 
 export function useCardPhoto() {
   const [photos, setPhotos] = useState<(CardImage | undefined)[]>(() => Array(CAPACITY).fill(undefined));
   const [loading, setLoading] = useState(false), [problem, setProblem] = useState("");
-  const current = useRef(photos), request = useRef(0), retired = useRef<HTMLCanvasElement[]>([]);
+  const current = useRef(photos), request = useRef(0), busy = useRef(false), retired = useRef<HTMLCanvasElement[]>([]);
   useEffect(() => {
     for (const canvas of retired.current.splice(0)) release(canvas);
   }, [photos]);
@@ -27,7 +28,12 @@ export function useCardPhoto() {
     current.current = next;
     setPhotos(next);
   }
-  const cancel = useCallback(() => { request.current++; setLoading(false); }, []);
+  const cancel = useCallback(() => {
+    request.current++;
+    if (busy.current) setProblem("Opening your photos was stopped. Choose the missing ones again.");
+    busy.current = false;
+    setLoading(false);
+  }, []);
   function remove(index?: number) {
     cancel();
     publish(current.current.map((photo, i) => index === undefined || i === index ? undefined : photo));
@@ -36,6 +42,7 @@ export function useCardPhoto() {
   async function read(files: File[], slots: number[]) {
     if (!files.length || !slots.length) return;
     const ticket = ++request.current;
+    busy.current = true;
     setLoading(true);
     setProblem(files.length > slots.length ? `This design has room for ${slots.length} more photo${slots.length === 1 ? "" : "s"}. Only the first ${slots.length} will be opened.` : "");
     for (let n = 0; n < Math.min(files.length, slots.length); n++) {
@@ -51,7 +58,7 @@ export function useCardPhoto() {
       }
       if (ticket !== request.current) return;
     }
-    if (ticket === request.current) setLoading(false);
+    if (ticket === request.current) { busy.current = false; setLoading(false); }
   }
   function choose(files: FileList | File[], count: number) {
     const visible = Math.max(0, Math.min(CAPACITY, Math.trunc(count)));
@@ -123,17 +130,17 @@ export function CardPhoto({ source, count = 1 }: { source: Source; count?: numbe
           }}>
           <div className="flex flex-wrap items-center gap-3">
             {photo && <PhotoPreview photo={photo} />}
-            <PhotoButton onFile={file => void source.replace(index, file)} accept={ACCEPT} quiet>
+            <PhotoButton onFile={file => void source.replace(index, file)} accept={ACCEPT} quiet disabled={source.loading}>
               {photo ? `Replace photo${suffix}` : `Choose photo${suffix}`}
             </PhotoButton>
-            {(photo || (visible === 1 && source.loading)) && <button className="link" onClick={() => source.remove(index)}>Remove photo{suffix}</button>}
+            {(photo || (visible === 1 && source.loading)) && <button className="link" disabled={source.loading && visible > 1} onClick={() => source.remove(index)}>Remove photo{suffix}</button>}
           </div>
           {photo && <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-small">
             {(["x", "y"] as const).map(axis => <label key={axis}>
               {axis === "x" ? "Left / right" : "Up / down"}
-              <input type="range" min={0} max={100} value={Math.round(photo[axis] * 100)}
+              <Slider min={0} max={100} value={Math.round(photo[axis] * 100)}
                 aria-label={`Photo ${index + 1} ${axis === "x" ? "horizontal" : "vertical"} crop`}
-                className="block min-h-8 w-full accent-ink" onChange={e => source.crop(index, axis, Number(e.target.value) / 100)} />
+                className="block min-h-8 w-full" onChange={v => source.crop(index, axis, v / 100)} />
             </label>)}
             {visible > 1 && <div className="col-span-2 flex flex-wrap gap-4">
               <button className="link" disabled={index === 0 || source.loading} aria-label={`Move photo ${index + 1} earlier`} onClick={() => source.move(index, index - 1)}>Move earlier</button>

@@ -1,6 +1,6 @@
 import type { Step } from "../photo";
 import type { Letter, Project } from "../types";
-import type { Asks, FromWorker, Kind, Sent } from "./ask";
+import { STUCK, type Asks, type FromWorker, type Kind, type Sent } from "./ask";
 
 type Waiting = { done: (answer: never) => void; failed: (e: Error) => void; step?: (s: Step) => void };
 let worker: Worker | null = null, last = 0;
@@ -35,6 +35,8 @@ export function ask<K extends Kind>(kind: K, what: Asks[K]["ask"], step?: (s: St
     worker!.postMessage({ id, kind, ask: what });
     stop?.addEventListener("abort", () => {
       if (!waiting.delete(id) || waiting.size) return;
+      // Without the internet some hosts do not let the browser start a new one. The old one goes on, and the next photo waits for it, unless it hangs.
+      if (navigator.onLine === false && stop.reason !== STUCK) return;
       // A worker cannot be interrupted, so it makes way for a new one. Otherwise the next photo would have to wait for this one.
       worker?.terminate();
       held = null;

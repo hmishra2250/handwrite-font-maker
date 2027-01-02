@@ -1,0 +1,162 @@
+photo,difficulty,person,pen,paper,height_of_small_letters_in_pixels,font_made,characters,right,wrong,wrong_without_warning,questions_asked,wrong_characters
+1,Deep shadow across the sheet,4,pencil,ruled,29,yes,80,79,1,1,0,z
+2,Deep shadow across the sheet,11,pencil,ruled,22,yes,80,79,1,1,3,7
+3,Deep shadow across the sheet,18,felt,plain,51,yes,80,78,2,0,2,c k
+4,Deep shadow across the sheet,5,pencil,ruled,49,yes,80,80,0,0,7,
+5,Deep shadow across the sheet,12,felt,dots,34,yes,80,80,0,0,2,
+6,Deep shadow across the sheet,19,ball,plain,40,yes,80,80,0,0,1,
+7,Deep shadow across the sheet,6,felt,dots,45,yes,80,80,0,0,0,
+8,Deep shadow across the sheet,13,felt,plain,28,yes,80,80,0,0,1,
+9,Deep shadow across the sheet,7,felt,ruled,12,yes,80,79,1,1,4,l
+10,Deep shadow across the sheet,14,felt,ruled,42,yes,80,80,0,0,2,
+11,Deep shadow across the sheet,1,marker,plain,28,yes,80,80,0,0,11,
+12,Deep shadow across the sheet,8,ball,grid,29,yes,80,80,0,0,0,
+13,Deep shadow across the sheet,15,felt,plain,22,yes,80,80,0,0,2,
+14,Deep shadow across the sheet,2,ball,dots,42,yes,80,80,0,0,0,
+15,Deep shadow across the sheet,7,ball,ruled,32,yes,80,80,0,0,0,
+16,Deep shadow across the sheet,14,felt,plain,33,yes,80,80,0,0,0,
+17,Deep shadow across the sheet,1,marker,plain,55,yes,80,80,0,0,6,
+18,Deep shadow across the sheet,8,felt,ruled,40,yes,80,80,0,0,1,
+19,Deep shadow across the sheet,15,felt,ruled,35,yes,80,80,0,0,2,
+20,Deep shadow across the sheet,2,felt,grid,36,yes,80,80,0,0,2,
+21,Deep shadow across the sheet,9,felt,plain,53,yes,80,80,0,0,1,
+22,Deep shadow across the sheet,16,marker,ruled,29,yes,80,72,8,0,30,"f j p a H Q 4 """
+23,Deep shadow across the sheet,3,marker,ruled,12,yes,80,80,0,0,18,
+24,Deep shadow across the sheet,10,felt,plain,70,yes,80,79,1,1,3,?
+25,Deep shadow across the sheet,17,ball,plain,51,yes,80,80,0,0,0,
+26,Deep shadow across the sheet,4,felt,ruled,23,yes,80,80,0,0,2,
+27,Deep shadow across the sheet,11,marker,plain,51,yes,80,80,0,0,2,
+28,Deep shadow across the sheet,18,felt,plain,47,yes,80,80,0,0,0,
+29,Deep shadow across the sheet,5,ball,ruled,42,yes,80,79,1,0,5,Y
+30,Deep shadow across the sheet,10,felt,ruled,12,yes,80,73,7,1,12,w f p A K 1 !
+31,Deep shadow across the sheet,17,felt,grid,44,yes,80,80,0,0,0,
+32,Deep shadow across the sheet,4,ball,ruled,31,yes,80,80,0,0,0,
+33,Deep shadow across the sheet,18,ball,grid,37,yes,80,79,1,0,1,.
+34,Deep shadow across the sheet,5,ball,ruled,13,yes,80,80,0,0,6,
+35,Deep shadow across the sheet,12,pencil,ruled,23,yes,80,63,17,4,24,"f j E G I J Q T U V W X Y 1 2 ? """
+36,Deep shadow across the sheet,19,felt,ruled,17,yes,80,80,0,0,2,
+37,Deep shadow across the sheet,6,felt,plain,42,yes,80,80,0,0,0,
+38,Deep shadow across the sheet,13,felt,plain,42,yes,80,80,0,0,1,
+39,Deep shadow across the sheet,20,felt,plain,38,yes,80,80,0,0,3,
+40,Deep shadow across the sheet,7,ball,plain,48,yes,80,80,0,0,0,
+41,Deep shadow across the sheet,1,pencil,plain,21,yes,80,80,0,0,8,
+42,Deep shadow across the sheet,8,marker,plain,61,yes,80,80,0,0,1,
+43,Deep shadow across the sheet,13,felt,plain,44,yes,80,80,0,0,0,
+44,Deep shadow across the sheet,20,felt,dots,15,yes,80,80,0,0,13,
+45,Deep shadow across the sheet,7,felt,plain,57,yes,80,80,0,0,0,
+46,Deep shadow across the sheet,14,pencil,ruled,37,yes,80,80,0,0,4,
+47,Deep shadow across the sheet,1,felt,ruled,21,yes,80,77,3,0,7,p A N
+48,Deep shadow across the sheet,8,ball,plain,42,yes,80,79,1,0,1,.
+49,Deep shadow across the sheet,15,felt,ruled,23,yes,80,80,0,0,1,
+50,Deep shadow across the sheet,2,felt,ruled,58,yes,80,80,0,0,2,
+51,Deep shadow across the sheet,9,ball,ruled,33,yes,80,80,0,0,2,
+52,Deep shadow across the sheet,16,felt,plain,30,yes,80,77,3,0,5,j L Z
+53,Deep shadow across the sheet,3,felt,grid,32,yes,80,80,0,0,1,
+54,Deep shadow across the sheet,10,felt,plain,50,yes,80,80,0,0,1,
+55,Deep shadow across the sheet,17,felt,plain,20,yes,80,79,1,1,2,p
+56,Deep shadow across the sheet,4,pencil,plain,30,yes,80,80,0,0,0,
+57,Deep shadow across the sheet,11,felt,plain,51,yes,80,80,0,0,1,
+58,Folded paper,13,ball,ruled,13,yes,80,80,0,0,2,
+59,Folded paper,20,felt,plain,37,yes,80,78,2,1,9,x m
+60,Folded paper,7,felt,plain,31,yes,80,80,0,0,2,
+61,Folded paper,14,felt,grid,29,yes,80,80,0,0,0,
+62,Folded paper,1,pencil,ruled,13,yes,80,80,0,0,4,
+63,Folded paper,8,felt,plain,36,yes,80,80,0,0,3,
+64,Folded paper,15,felt,ruled,35,yes,80,80,0,0,2,
+65,Folded paper,2,pencil,plain,20,yes,80,80,0,0,2,
+66,Folded paper,9,ball,grid,26,yes,80,80,0,0,0,
+67,Folded paper,16,pencil,ruled,43,yes,80,69,11,0,11,j 0 1 2 3 4 5 6 7 8 9
+68,Folded paper,3,ball,grid,29,yes,80,79,1,0,2,Z
+69,Folded paper,10,felt,grid,26,yes,80,80,0,0,7,
+70,Flash on the paper,19,felt,plain,28,yes,80,76,4,0,5,= / : ;
+71,Flash on the paper,6,ball,plain,41,yes,80,80,0,0,1,
+72,Flash on the paper,13,ball,grid,11,after confirming the text,80,24,56,2,59,"t r o w n f x j m p s v l a z y d g A E F G H I J K L M P S T U V W X Y Z 0 1 2 6 7 8 9 . , ! ? ' "" % + = / : ;"
+73,Flash on the paper,20,ball,plain,52,yes,80,77,3,0,6,I J 9
+74,Flash on the paper,7,felt,grid,18,yes,80,79,1,1,2,d
+75,Flash on the paper,14,felt,plain,28,yes,80,74,6,0,6,6 7 & @ # %
+76,Flash on the paper,8,ball,grid,44,yes,80,72,8,0,9,"N O P Q . , ! :"
+77,Flash on the paper,15,felt,ruled,36,yes,80,79,1,1,1,J
+78,Flash on the paper,2,felt,ruled,23,yes,80,80,0,0,0,
+79,Flash on the paper,9,felt,plain,28,yes,80,80,0,0,1,
+80,Flash on the paper,16,felt,ruled,39,yes,80,80,0,0,1,
+81,"Pink, blue, green or brown paper",7,felt,plain,42,yes,80,80,0,0,1,
+82,"Pink, blue, green or brown paper",14,marker,plain,59,yes,80,80,0,0,2,
+83,"Pink, blue, green or brown paper",1,felt,plain,27,yes,80,80,0,0,4,
+84,"Pink, blue, green or brown paper",8,pencil,grid,16,yes,80,74,6,2,7,c w . ! ? :
+85,"Pink, blue, green or brown paper",15,ball,ruled,36,yes,80,80,0,0,0,
+86,"Pink, blue, green or brown paper",2,felt,ruled,40,yes,80,79,1,0,2,g
+87,"Pink, blue, green or brown paper",9,felt,ruled,30,yes,80,80,0,0,1,
+88,"Pink, blue, green or brown paper",16,felt,dots,42,yes,80,80,0,0,4,
+89,"Pink, blue, green or brown paper",3,ball,ruled,24,yes,80,80,0,0,0,
+90,"Pink, blue, green or brown paper",10,felt,plain,46,yes,80,80,0,0,1,
+91,"Pink, blue, green or brown paper",17,felt,ruled,32,yes,80,80,0,0,0,
+92,"Pink, blue, green or brown paper",4,ball,plain,52,yes,80,80,0,0,0,
+93,Yellow legal pad,4,marker,ruled,24,yes,80,80,0,0,9,
+94,Yellow legal pad,11,felt,ruled,31,yes,80,80,0,0,2,
+95,Yellow legal pad,18,ball,ruled,44,yes,80,80,0,0,0,
+96,Yellow legal pad,12,marker,ruled,29,yes,80,69,11,0,24,m y E J U V 2 ! ? ' )
+97,Yellow legal pad,19,ball,ruled,32,yes,80,80,0,0,1,
+98,Yellow legal pad,6,felt,ruled,49,yes,80,79,1,0,2,i
+99,Yellow legal pad,20,felt,ruled,18,yes,80,80,0,0,3,
+100,Yellow legal pad,7,felt,ruled,36,yes,80,80,0,0,1,
+101,Yellow legal pad,1,felt,ruled,36,yes,80,80,0,0,4,
+102,Light gel pen,10,ball,plain,38,yes,80,80,0,0,1,
+103,Light gel pen,17,felt,ruled,22,yes,80,80,0,0,2,
+104,Light gel pen,4,marker,ruled,41,yes,80,80,0,0,0,
+105,Light gel pen,11,felt,plain,64,yes,80,80,0,0,1,
+106,Light gel pen,18,felt,ruled,34,yes,80,80,0,0,1,
+107,Light gel pen,5,felt,dots,15,yes,80,80,0,0,3,
+108,Light gel pen,12,ball,ruled,29,yes,80,66,14,0,27,"E I J N U V 0 5 ! ? ' "" ( )"
+109,Light gel pen,19,felt,plain,29,yes,80,80,0,0,3,
+110,Light gel pen,6,ball,ruled,29,yes,80,76,4,0,6,". , ? :"
+111,Light gel pen,13,marker,plain,41,yes,80,80,0,0,0,
+112,Light gel pen,20,felt,dots,30,yes,80,80,0,0,8,
+113,Light gel pen,7,felt,plain,49,yes,80,80,0,0,0,
+114,Pen and thumb in the picture,16,felt,ruled,35,yes,80,78,2,0,3,A !
+115,Pen and thumb in the picture,3,felt,dots,43,yes,80,80,0,0,0,
+116,Pen and thumb in the picture,10,felt,dots,28,yes,80,78,2,1,2,". ,"
+117,Pen and thumb in the picture,17,felt,grid,30,yes,80,80,0,0,0,
+118,Pen and thumb in the picture,4,felt,ruled,49,yes,80,80,0,0,0,
+119,Pen and thumb in the picture,11,marker,dots,27,yes,80,79,1,0,14,w
+120,Pen and thumb in the picture,18,felt,grid,24,yes,80,80,0,0,0,
+121,Pen and thumb in the picture,5,ball,plain,48,yes,80,79,1,0,9,;
+122,Pen and thumb in the picture,12,ball,ruled,25,yes,80,79,1,0,4,f
+123,Pen and thumb in the picture,19,felt,plain,27,yes,80,80,0,0,1,
+124,Pen and thumb in the picture,6,felt,dots,22,yes,80,80,0,0,3,
+125,Pen and thumb in the picture,13,felt,plain,46,yes,80,79,1,1,0,.
+126,"Sent through a chat, small and coarse",2,ball,ruled,10,yes,80,79,1,0,1,j
+127,"Sent through a chat, small and coarse",9,ball,grid,11,yes,80,77,3,0,5,. : ;
+128,"Sent through a chat, small and coarse",16,ball,ruled,15,yes,80,80,0,0,1,
+129,"Sent through a chat, small and coarse",3,ball,plain,17,yes,80,79,1,0,1,.
+130,"Sent through a chat, small and coarse",10,felt,ruled,14,yes,80,80,0,0,4,
+131,"Sent through a chat, small and coarse",17,felt,plain,9,yes,80,80,0,0,0,
+132,"Sent through a chat, small and coarse",4,felt,plain,18,yes,80,80,0,0,0,
+133,"Sent through a chat, small and coarse",11,ball,grid,11,yes,80,78,2,0,4,", ?"
+134,"Sent through a chat, small and coarse",18,ball,plain,10,yes,80,80,0,0,0,
+135,"Sent through a chat, small and coarse",5,felt,ruled,14,yes,80,78,2,0,10,I J
+136,"Sent through a chat, small and coarse",12,ball,grid,10,yes,80,78,2,0,7,I J
+137,"Sent through a chat, small and coarse",19,marker,plain,14,yes,80,80,0,0,2,
+138,"Tablet, dark on light",5,felt,screen,30,yes,80,77,3,0,7,I J Y
+139,"Tablet, dark on light",12,ball,screen,22,yes,80,75,5,2,9,I J V ? @
+140,"Tablet, dark on light",19,felt,screen,45,yes,80,80,0,0,3,
+141,"Tablet, dark on light",6,felt,screen,42,yes,80,80,0,0,2,
+142,"Tablet, dark on light",13,felt,screen,30,yes,80,80,0,0,2,
+143,"Tablet, dark on light",20,felt,screen,34,yes,80,79,1,1,11,m
+144,"Tablet, dark on light",7,felt,screen,25,yes,80,80,0,0,0,
+145,"Tablet, dark on light",14,marker,screen,51,yes,80,80,0,0,3,
+146,"Tablet, dark on light",1,felt,screen,31,yes,80,80,0,0,6,
+147,"Tablet, dark on light",8,pencil,screen,41,yes,80,80,0,0,0,
+148,"Tablet, dark on light",15,marker,screen,32,yes,80,80,0,0,14,
+149,"Tablet, dark on light",2,felt,screen,34,yes,80,80,0,0,0,
+150,"Tablet, light on dark",8,felt,screen,32,yes,80,80,0,0,0,
+151,"Tablet, light on dark",15,ball,screen,26,yes,80,80,0,0,1,
+152,"Tablet, light on dark",2,felt,screen,32,yes,80,80,0,0,0,
+153,"Tablet, light on dark",9,felt,screen,35,yes,80,80,0,0,1,
+154,"Tablet, light on dark",16,felt,screen,41,yes,80,80,0,0,0,
+155,"Tablet, light on dark",3,marker,screen,43,yes,80,80,0,0,1,
+156,"Tablet, light on dark",10,ball,screen,41,yes,80,80,0,0,1,
+157,"Tablet, light on dark",17,ball,screen,35,yes,80,80,0,0,2,
+158,"Tablet, light on dark",4,felt,screen,22,yes,80,79,1,1,2,f
+159,"Tablet, light on dark",11,pencil,screen,22,yes,80,80,0,0,1,
+160,"Tablet, light on dark",18,ball,screen,33,yes,80,80,0,0,0,
+161,"Tablet, light on dark",5,felt,screen,25,yes,80,80,0,0,6,

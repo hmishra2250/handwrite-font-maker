@@ -69,7 +69,7 @@ export function drawPhotoArt(g: Ctx, design: Design, H: number) {
     }
   }
   if (design === "stamp") {
-    for (let i = -H; i < 1800; i += 55) block(540, i, 3200, 30, Math.abs(i + H) % 110 ? "#da4649" : "#316b92", -.7);
+    for (let i = -H; i < H + 500; i += 55) block(540, i, 3200, 30, Math.abs(i + H) % 110 ? "#da4649" : "#316b92", -.7);
     frame(22, base);
     rect(g, s.x - 34, s.y - 34, s.w + 68, s.h + 68, paper);
     for (let i = 0; i <= 20; i++) for (const y of [s.y - 34, s.y + s.h + 34]) dot(g, 108 + i * 43, y, 11, base);
@@ -135,7 +135,7 @@ export function drawPhotoArt(g: Ctx, design: Design, H: number) {
   if (design === "confetti") {
     scatter(H);
     rect(g, 46, H * .375, 988, H * .25, "#ffedac");
-    for (let x = 60; x < 1040; x += 45) for (const y of [.375, .625]) dot(g, x, H * y, 22.6, "#ffedac");
+    for (let i = 0; i < 22; i++) for (const y of [.375, .625]) dot(g, 68.5 + i * 943 / 21, H * y, 22.6, "#ffedac");
   }
   for (const slot of slots) inSlot(g, slot, () => {
     slotPath(g, slot); g.strokeStyle = design === "night" ? "#fff1bd" : paper;

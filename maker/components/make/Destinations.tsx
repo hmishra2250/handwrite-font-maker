@@ -10,7 +10,7 @@ import { fileName, saveFile } from "./save";
 
 const never = () => () => {};
 const destinations = {
-  canva: { title: "Canva", steps: "On Canva Free, upload a transparent words PNG to your design. For editable typing, eligible Brand Kit users can upload the TTF under Brand → Fonts." },
+  canva: { title: "Canva", steps: "On Canva Free, upload a transparent words PNG to your design. Canva Pro, Teams, Business, Education and Nonprofits can also take the TTF, under Brand → Fonts." },
   goodnotes: { title: "Goodnotes", steps: "On iPhone, iPad or Mac, install the TTF as a system font, reopen Goodnotes and choose it for a text box. A transparent PNG can also become a reusable Element." },
   procreate: { title: "Procreate", steps: "On iPad, save the TTF to Files. In Procreate, add text, open Edit Style and use Import Font. Insert a transparent PNG to keep these exact words as artwork." },
   figma: { title: "Figma", steps: "On Windows or Mac, install the TTF and reopen Figma. Browser users also need the Figma font installer. You can place a transparent PNG as an image on any supported device." },
@@ -24,7 +24,7 @@ type Destination = keyof typeof destinations;
 export async function savePortableFont() {
   const project = now().work?.project, before = hand.get();
   if (!project || !readyForCard(before, project.id)) throw new Error("Wait for your handwriting to finish loading.");
-  const { file } = await ask("font", { project: pack(project), format: "ttf" });
+  const { file } = await ask("font", { project: pack(project), format: "ttf", whole: true });
   const after = hand.get();
   if (now().work?.project !== project || !readyForCard(after, project.id) || after.generation !== before.generation) {
     throw new Error("Your font changed while the file was being made. Download it again.");

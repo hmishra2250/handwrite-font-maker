@@ -13,9 +13,13 @@ export const ACCENTED =
   "ǍǎǏǐǑǒǓǔǕǖǗǘǙǚǛǜǦǧǨǩǪǫȘșȚțḂḃḊḋḞḟṀṁṖṗṠṡṪṫẀẁẂẃẄẅỲỳṢṣẸẹỌọ" +
   "ƠơƯưẠạẢảẤấẦầẨẩẪẫẬậẮắẰằẲẳẴẵẶặẺẻẼẽẾếỀềỂểỄễỆệỈỉỊịỎỏỐốỒồỔổỖỗỘộỚớỜờỞởỠỡỢợỤụỦủỨứỪừỬửỮữỰựỴỵỶỷỸỹ";
 
+/** Small letters without a stem that reaches up. */
+const LOW = /[acegijmnopqrsuvwxyzıȷæœø]/;
+
 /** Where the near edge of a mark belongs above and below a letter: over the middle of the top (or bottom) of its ink, not of its box. */
-export function seats(s: Shape, lines: Lines, pen: number): { top: Vec; bottom: Vec } {
-  const { y, h } = boxOf(s), high = y + h > lines.x * 1.3, reach = Math.min(h * 0.35, lines.x * 0.4);
+export function seats(s: Shape, lines: Lines, pen: number, ch: string): { top: Vec; bottom: Vec } {
+  // An a that came out tall is still an a: its accent belongs right above it.
+  const { y, h } = boxOf(s), high = y + h > lines.x * 1.3 && !LOW.test(ch.normalize("NFD")[0]), reach = Math.min(h * 0.35, lines.x * 0.4);
   return {
     top: [middle(s, (py) => py > y + h - reach), Math.max(y + h, high ? lines.cap * 0.94 : lines.x * 0.96) + lines.float * (high ? 0.6 : 1)],
     bottom: [middle(s, (py) => py < y + reach), Math.min(y, 0) - pen * 0.5 - lines.x * 0.055],
@@ -74,7 +78,7 @@ export function accented(ch: string, kit: Kit): { shape: Shape; like?: string } 
   const [letter, ...marks] = ch.normalize("NFD"), { x, cap } = kit.lines, unit = x / 440, large = letter !== letter.toLowerCase();
   const bare = "ij".includes(letter) && topped(`x${marks.join("")}`), found = bare ? kit.body(letter) : kit.own(letter);
   if (!found) return null;
-  const base = place(found, { x: 0, atX: 0 }), box = boxOf(base), seat = seats(base, kit.lines, kit.pen);
+  const base = place(found, { x: 0, atX: 0 }), box = boxOf(base), seat = seats(base, kit.lines, kit.pen, letter);
   let whole = base, first: { mark: Shape; x: number; y: number } | undefined, like: string | undefined = bare ? (letter === "i" ? "ı" : "ȷ") : letter;
   for (const m of marks) {
     // Unicode calls these two accents cedilla and caron, but they are written as a comma below and an apostrophe.
@@ -108,7 +112,7 @@ export function accented(ch: string, kit: Kit): { shape: Shape; like?: string } 
       continue;
     }
     // On ĺ the accent stays near the top of the stem. On ĥ, ḃ and others it sits on the lower part of the letter.
-    const tall = !large && box.y + box.h > x * 1.3, [mx, lift] = tall ? nook(base, b, letter === "l" ? box.y + box.h - b.h * 0.8 : x + kit.lines.float, "top", white) : seat.top;
+    const tall = !large && !LOW.test(letter) && box.y + box.h > x * 1.3, [mx, lift] = tall ? nook(base, b, letter === "l" ? box.y + box.h - b.h * 0.8 : x + kit.lines.float, "top", white) : seat.top;
     if (tall && mx + b.w / 2 > box.w) like = undefined;
     first = { mark: mark.shape, x: Math.round(mx + (m === "\u0301" ? 18 : m === "\u0300" ? -18 : 0) * unit), y: Math.round(lift) };
     whole = beside(whole, put(mark.shape, { dx: first.x, dy: first.y }));

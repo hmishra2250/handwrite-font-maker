@@ -52,7 +52,8 @@ export function trace(frame: Omit<Frame, "pen0">, p: Pieces, a: Alignment, text:
     const { ink, x0, x1 } = set;
     boxes.set(m, { x0, x1 });
     const flags: Flag[] = [], sure = sureOf(m, clues(m, ink));
-    if (sure < ASK || bare(m.ch, ink)) flags.push("unsure");
+    // Nobody can say how sure a letter is that the reader never learned.
+    if (sure < ASK || m.odd || text.chars[m.at].cls < 0 || bare(m.ch, ink)) flags.push("unsure");
     if (shape.cuts.length) flags.push("touching");
     if (shape.dark < 0.55 * frame.full) flags.push("faint");
     if (cutOff) flags.push("cut-off");

@@ -30,7 +30,7 @@ const sets = memo<ReturnType<typeof makeGlyphs>>(4), spacings = memo<Spacing>(6)
  */
 export function buildSpec(project: Project, style: FontSpec["style"] = "Regular", only?: string): FontSpec {
   const { settings } = project, chosen = choose(project), { writings, lines, pen } = chosen, wanted = only === undefined ? null : new Set(only);
-  const lean = Math.tan((settings.slant * Math.PI) / 180), weight = clamp(settings.weight + STYLES[style], -1, 1.4), key = `${chosen.key} ${settings.neat} ${weight} ${wanted && [...wanted].sort().join("")}`;
+  const lean = Math.tan((settings.slant * Math.PI) / 180), weight = clamp(settings.weight + STYLES[style], -1.5, 1.4), key = `${chosen.key} ${settings.neat} ${weight} ${wanted && [...wanted].sort().join("")}`;
   const { glyphs, loose } = sets(key, () => makeGlyphs(chosen, settings.neat, weight, wanted)), at = new Map(glyphs.map((g, i) => [g.name, i]));
 
   // Leaning moves the ends of a letter, so it is set back to x = 0. An accented letter goes with its plain one.
@@ -47,7 +47,7 @@ export function buildSpec(project: Project, style: FontSpec["style"] = "Regular"
     shown.add(g.name);
     if (turn) (alternates[first] ??= []).push(g.name);
     const { before = 0, after = 0, dx = 0 } = glyphs[plain[i]].tweak ?? {}, lsb = Math.round(spacing.before[i] + before), rsb = Math.round(spacing.after[i] + after + settings.spacing), move = lsb + dx - start[i];
-    return [{ name: g.name, codes: g.codes, outline: leaned(g.shape.curves(), lean, move), advance: Math.max(0, Math.round(w[i]) + lsb + rsb), anchor: /[\p{Ll}\p{Lu}]/u.test(g.ch) ? anchorsOf(seats(g.shape, lines, pen), lean, move) : undefined }];
+    return [{ name: g.name, codes: g.codes, outline: leaned(g.shape.curves(), lean, move), advance: Math.max(0, Math.round(w[i]) + lsb + rsb), anchor: /[\p{Ll}\p{Lu}]/u.test(g.ch) ? anchorsOf(seats(g.shape, lines, pen, g.ch), lean, move) : undefined }];
   });
   const marks = loose.map(({ name, code, shape, side, at }): GlyphSpec => ({ name, codes: [code], outline: leaned(shape.curves(), lean), advance: 0, anchor: anchorsOf({ [side]: at }, lean) }));
   const own = (side: number[]) => median(side.filter((_, i) => glyphs[i].turns)), word = Math.max(80, Math.round(spacing.word * settings.wordSpace - own(spacing.before) - own(spacing.after)));

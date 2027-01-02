@@ -38,26 +38,26 @@ describe("postcard photo headers", () => {
 
   it("rejects decompression-sized PNG, JPEG and WebP before decode", async () => {
     const png = await picture().png().toBuffer();
-    png.writeUInt32BE(5000, 16);
-    png.writeUInt32BE(5000, 20);
+    png.writeUInt32BE(8000, 16);
+    png.writeUInt32BE(8000, 20);
     const webp = await picture().webp().toBuffer();
     expect(webp.subarray(12, 16).toString()).toBe("VP8X");
-    webp.writeUIntLE(4999, 24, 3);
-    webp.writeUIntLE(4999, 27, 3);
+    webp.writeUIntLE(7999, 24, 3);
+    webp.writeUIntLE(7999, 27, 3);
     const jpg = await picture().jpeg().toBuffer();
     const frame = jpg.indexOf(Buffer.from([0xff, 0xc0]));
-    jpg.writeUInt16BE(5000, frame + 5);
-    jpg.writeUInt16BE(5000, frame + 7);
+    jpg.writeUInt16BE(8000, frame + 5);
+    jpg.writeUInt16BE(8000, frame + 7);
     const decoder = vi.fn();
     vi.stubGlobal("createImageBitmap", decoder);
-    for (const bytes of [png, jpg, webp]) await expect(readCardPhoto(asFile(bytes))).rejects.toThrow(/16 megapixels/);
+    for (const bytes of [png, jpg, webp]) await expect(readCardPhoto(asFile(bytes))).rejects.toThrow(/50 megapixels/);
     expect(decoder).not.toHaveBeenCalled();
   });
 
   it("rejects empty and oversized files before reading or decoding", async () => {
     const read = vi.fn(), decode = vi.fn();
     vi.stubGlobal("createImageBitmap", decode);
-    await expect(readCardPhoto({ size: 12 * 1024 * 1024 + 1, arrayBuffer: read } as unknown as File)).rejects.toThrow(/12 MB/);
+    await expect(readCardPhoto({ size: 30 * 1024 * 1024 + 1, arrayBuffer: read } as unknown as File)).rejects.toThrow(/30 MB/);
     await expect(readCardPhoto(asFile(new Uint8Array()))).rejects.toThrow(/Choose/);
     expect(read).not.toHaveBeenCalled();
     expect(decode).not.toHaveBeenCalled();

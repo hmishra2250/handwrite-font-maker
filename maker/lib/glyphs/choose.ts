@@ -24,7 +24,7 @@ export function alike(a: Writing, b: Writing): number {
   return likeness(lookOf(a), lookOf(b)) - 0.2 * Math.max(0, narrower - 0.2);
 }
 
-export type Chosen = { writings: Map<string, Writing[]>; lines: Lines; pen: number; /** What speaks against each writing, by its id: 0 for a clean one, 1 for a bad one. */ doubts: Map<string, number>; /** Changes when any of this does. */ key: string };
+export type Chosen = { writings: Map<string, Writing[]>; lines: Lines; pen: number; /** The usual pen of the page a writing is from. */ penOf: (w: Writing) => number; /** What speaks against each writing, by its id: 0 for a clean one, 1 for a bad one. */ doubts: Map<string, number>; /** Changes when any of this does. */ key: string };
 
 /** The writings to use for each character: the first is the one people will see most, the others take turns with it. */
 export function choose({ letters, off = [], main = {}, settings }: Project): Chosen {
@@ -37,7 +37,7 @@ function pick(usable: Writing[], main: Record<string, string>, settings: Setting
   const real = new Map<string, Writing[]>();
   for (const w of usable) if (w.letter.source !== "suggested") real.set(w.letter.ch, [...(real.get(w.letter.ch) ?? []), w]);
   // The person's usual heights and pen come from what they wrote, or from the suggestions if there is nothing else.
-  const madeUp = usable.filter((w) => w.letter.source === "suggested" && !real.has(w.letter.ch)), usual = real.size ? [...real.values()].flat() : madeUp, lines = linesOf(usual, madeUp), pen = median(usual.filter((w) => /[a-z0-9]/i.test(w.letter.ch)).map((w) => w.pen)) || median(usual.map((w) => w.pen)) || 50;
+  const madeUp = usable.filter((w) => w.letter.source === "suggested" && !real.has(w.letter.ch)), usual = real.size ? [...real.values()].flat() : madeUp, lines = linesOf(usual, madeUp), { pen, penOf } = pensOf(usual);
   if (settings.fill) for (const w of madeUp) if (!real.has(w.letter.ch)) real.set(w.letter.ch, [w]);
 
   /** What speaks against a writing: a flag, an odd shape, size or pen, stray strokes. 0 for a clean one, 1 for a bad one. */
@@ -48,7 +48,7 @@ function pick(usable: Writing[], main: Record<string, string>, settings: Setting
     const others = all.filter((o) => o !== w).map((o) => ({ like: alike(w, o), sure: o.letter.sure })).sort((a, b) => b.like - a.like), asked = others.slice(0, Math.ceil(others.length / 2));
     const odd = asked.reduce((s, o) => s + o.sure * (1 - o.like), 0) / asked.reduce((s, o) => s + o.sure, 0.1);
     return [
-      ...(w.letter.flags ?? []).map((f) => DOUBT[f]), odd * 3, octaves(neaten(w, lines, 1).scale) * 0.35, isLetter ? Math.max(0, octaves(w.pen / pen) - 0.2) * 0.9 + Math.min(2, w.pieces - 1) * 0.25 : 0,
+      ...(w.letter.flags ?? []).map((f) => DOUBT[f]), odd * 3, octaves(neaten(w, lines, 1).scale) * 0.35, isLetter ? Math.max(0, octaves(w.pen / penOf(w)) - 0.2) * 0.9 + Math.min(2, w.pieces - 1) * 0.25 : 0,
       topped(w.letter.ch) ? (w.above ? octaves(neatenAbove(w, lines, 1).size) * 0.6 : all.some((o) => o.above) ? 1 : 0.3) : 0,
     ].reduce((s, d) => s + d, 0);
   };
@@ -70,5 +70,19 @@ function pick(usable: Writing[], main: Record<string, string>, settings: Setting
     });
     writings.set(ch, [first, ...(settings.vary ? good.slice(0, MOST - 1).map((g) => g.w) : [])]);
   }
-  return { writings, lines, pen, doubts };
+  return { writings, lines, pen, penOf, doubts };
+}
+
+/** A page with fewer letters than this says too little about the pen it was written with. */
+const PAGE = 12;
+/**
+ * The pen of the font is that of the page with the most letters, the earlier one of two alike. Between two pages in
+ * different pens a common average would lie on the edge: with one letter more or less, the whole font would change.
+ */
+function pensOf(usual: Writing[]): Pick<Chosen, "pen" | "penOf"> {
+  const plain = usual.filter((w) => /[a-z0-9]/i.test(w.letter.ch)), pages = new Map<string, number[]>(), from = (w: Writing) => w.letter.from?.page ?? "";
+  for (const w of plain) pages.set(from(w), [...(pages.get(from(w)) ?? []), w.pen]);
+  const large = [...pages].filter(([, all]) => all.length >= PAGE).map(([page, all]) => ({ page, count: all.length, pen: median(all) })), most = large.reduce<(typeof large)[0] | null>((a, b) => (a && a.count >= b.count ? a : b), null);
+  const pen = most?.pen || median(plain.map((w) => w.pen)) || median(usual.map((w) => w.pen)) || 50, of = new Map(large.map((p) => [p.page, p.pen]));
+  return { pen, penOf: (w) => of.get(from(w)) ?? pen };
 }

@@ -219,20 +219,20 @@ export function recut(p: Pieces, a: Alignment, text: Text, cutter: Cutter, look:
   // A letter that would lose all of its ink is no better than before.
   for (const i of unsure) if (!all.ids[i].length) cost[top(i)] = Infinity;
   const good = new Set(unsure.map(top).filter((g) => cost[g] <= -gain)), { pieces, ids } = build((g) => good.has(g));
-  const out: Match[] = [];
+  const out: Match[] = [], slotOf = new Map<Match, number>(), add = (m: Match, slot: number) => (out.push(m), slotOf.set(m, slot));
   matches.forEach((m, i) => {
-    out.push({ ...m, ...(good.has(top(i)) ? better.get(i) : {}), pieces: ids[i] });
+    add({ ...m, ...(good.has(top(i)) ? better.get(i) : {}), pieces: ids[i] }, i);
     // Letters found on the way go in at their place in the text.
     lost.forEach(({ at, line, prev, next }, j) => {
       const k = n + j, b = better.get(k);
-      if ((prev < 0 ? next : prev) === i && b && ids[k].length && good.has(top(k))) out.push({ at, ch: c[at].ch, line, pieces: ids[k], ...b, belief: b.chance * b.whole });
+      if ((prev < 0 ? next : prev) === i && b && ids[k].length && good.has(top(k))) add({ at, ch: c[at].ch, line, pieces: ids[k], ...b, belief: b.chance * b.whole }, k);
     });
   });
   // How much of the ink a letter got, and of the ink it should have, the network expects to be the letter's.
-  const slotOf = new Map(slots.map((s, i) => [s.at, i])), owner = pieces.list.map((): number[] => []);
+  const owner = pieces.list.map((): number[] => []);
   ids.forEach((list, i) => list.forEach((q) => owner[q - 1].push(i)));
   for (const m of out) {
-    const i = slotOf.get(m.at)!;
+    const i = slotOf.get(m)!;
     let both = 0, any = 0;
     wants.get(i)?.((px, _, __, q) => (owner[pieces.map[px] - 1].includes(i) ? ((both += q), any++) : (any += q)));
     m.clear = any ? both / any : 0;
@@ -268,7 +268,8 @@ function missing({ matches: m }: Alignment, { chars }: Text): Lost[] {
 /** Where a missing letter would stand between its neighbours, or beside the only one. */
 function placesOf({ prev, next, nth, of }: Lost, cls: number, boxes: Map<number, Box>, line: LineSize | undefined, size: number): Box[] {
   const l = boxes.get(prev), r = boxes.get(next);
-  if (!line || (!l && !r)) return [];
+  // Nobody knows how large a letter is that the reader never learned.
+  if (!line || cls < 0 || (!l && !r)) return [];
   const [top, bottom, wide] = HEIGHTS[cls], xh = line.xHeight, W = wide * xh, mid = (b: Box) => (b.x0 + b.x1) / 2, x = l && r ? mid(l) + ((mid(r) - mid(l)) * (nth + 1)) / (of + 1) : l ? l.x1 + 0.1 * size + W * (nth + 0.5) : r!.x0 - 0.1 * size - W * (of - nth - 0.5), y = line.base(x);
   return [{ x0: x - W / 2, x1: x + W / 2, y0: y - top * xh, y1: y - bottom * xh }];
 }

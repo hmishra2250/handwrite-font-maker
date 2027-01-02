@@ -37,7 +37,7 @@ const nib = (pen: number, weight: number) => (weight < 0 ? pen * (1 + weight * 0
  * Every glyph of the font standing on the line, not yet leaned or spaced: the person's letters, then what is made from
  * them. With `wanted`, only those characters are made; the person's own letters are always there, as they decide the spacing.
  */
-export function makeGlyphs({ writings, lines, pen }: Chosen, neat: number, weight: number, wanted: Set<string> | null): { glyphs: Glyph[]; loose: Loose[] } {
+export function makeGlyphs({ writings, lines, pen, penOf }: Chosen, neat: number, weight: number, wanted: Set<string> | null): { glyphs: Glyph[]; loose: Loose[] } {
   const glyphs: Glyph[] = [], mine = new Map<string, Shape>(), taken = new Set<string>();
   const add = (ch: string, shape: Shape, more: Partial<Glyph> = {}) => {
     const free = alike(ch).filter((c) => !taken.has(c));
@@ -48,7 +48,8 @@ export function makeGlyphs({ writings, lines, pen }: Chosen, neat: number, weigh
   for (const ch of writings.keys()) taken.add(ch);
   for (const [ch, all] of writings) all.forEach((w, i) => {
     const { scale, dy } = neaten(w, lines, neat), isMark = !/[\p{L}\p{N}]/u.test(ch), own = isMark ? pen : w.pen, { tweak } = w.letter;
-    const by = Math.round(nib(pen + (own - pen) * (1 - neat), weight) / scale - own) / 2, ink = grow(w.ink, by, w.key);
+    // Another pen on another page goes all the way; how a letter differs from the others of its own page is up to the neatness.
+    const by = Math.round(nib(pen + (isMark ? 0 : own - penOf(w)) * (1 - neat), weight) / scale - own) / 2, ink = grow(w.ink, by, w.key);
     // A heavier pen reaches out on every side; the letter is squeezed a little so that it keeps its height.
     const squeeze = isMark || w.body.h < pen * 3 ? 1 : w.body.h / (w.body.h + 2 * by), foot = w.body.y * scale + dy;
     let raw = put(shapeOf(ink, short(`${w.key} ${by}`)), { sx: scale, sy: scale * squeeze, dy: squeeze === 1 ? dy : foot - (w.body.y - by) * scale * squeeze });

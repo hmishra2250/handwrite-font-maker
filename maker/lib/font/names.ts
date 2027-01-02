@@ -43,14 +43,14 @@ export function fontNames({ family: wanted, style }: Pick<FontSpec, "family" | "
   return { family: light, style: "Regular", full: light, postScript, group: { family, style } };
 }
 
-/** A name that is not taken yet, by adding a number that also survives the cut to the longest name. */
+/** A name that is not taken yet, also not by one that differs in spaces only, as Apple's devices take those for the same font; by adding a number that also survives the cut to the longest name. */
 export function freeName(wanted: string, taken: string[]): string {
   // The names of a Light are cut shorter, to make room for that word.
-  const most = LONGEST_NAME - 6, key = (n: string) => cut(familyName(n), most).toLowerCase(), used = new Set(taken.map(key));
-  if (!used.has(key(wanted))) return wanted;
+  const most = LONGEST_NAME - 6, keys = (n: string) => [cut(familyName(n), most).toLowerCase(), plain(cut(familyName(n), most)).toLowerCase()], used = new Set(taken.flatMap(keys)), free = (n: string) => !keys(n).some((k) => used.has(k));
+  if (free(wanted)) return wanted;
   for (let n = 2; ; n++) {
     const next = `${cut(familyName(wanted), most - 1 - String(n).length)} ${n}`;
-    if (!used.has(key(next))) return next;
+    if (free(next)) return next;
   }
 }
 

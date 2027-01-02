@@ -1,6 +1,6 @@
 import { clamp } from "../pen/geom";
 import type { Rhythm } from "../types";
-import { gapFinder, sidesOf, widen } from "./gap";
+import { gapFinder, sidesOf, standing } from "./gap";
 import type { Writing } from "./measure";
 import { memo } from "./memo";
 import type { Lines } from "./neat";
@@ -32,7 +32,7 @@ function learn(writings: Writing[], lines: Lines, even: number, { pairs, word }:
   const fit = gapFinder(lines, even), of = new Map<string, { left: Float64Array; right: Float64Array }[]>();
   for (const w of writings) {
     const { left, right } = sidesOf(w.ink, 0, w.box.x, w.box.w);
-    of.set(w.letter.ch, [...(of.get(w.letter.ch) ?? []), { left: widen(left), right: widen(right) }]);
+    of.set(w.letter.ch, [...(of.get(w.letter.ch) ?? []), { left: standing(left), right: standing(right) }]);
   }
   const expect = memo<number>(5000), seen = pairs.flatMap(([l, r, gap]) => {
     const a = of.get(l), b = of.get(r);

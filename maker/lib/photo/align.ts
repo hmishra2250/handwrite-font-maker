@@ -80,15 +80,26 @@ export function readText(lines: readonly string[]): Text {
 
 /** Shows the reader some groups of pieces and returns its answers, one row for each. */
 export type Look = (groups: readonly (readonly number[])[]) => Float32Array;
-export const lookWith = (p: Pieces, reader: Reader, pen: number, size: number): Look => (groups) => {
-  const pictures = new Float32Array(groups.length * CELLS), measures = new Float32Array(groups.length * MEASURES);
-  groups.forEach((ids, k) => measures.set(crop(p, ids, pen, size, p.middles[p.list[ids[0] - 1].line], pictures, k * CELLS), k * MEASURES));
-  return reader.read(pictures, measures, groups.length);
+/** `beat` is called now and then while many are shown, to say that the work goes on. */
+export const lookWith = (p: Pieces, reader: Reader, pen: number, size: number, beat: () => void = () => {}): Look => (groups) => {
+  const out = new Float32Array(groups.length * reader.answers), pictures = new Float32Array(Math.min(AT_ONCE, groups.length) * CELLS), measures = new Float32Array(Math.min(AT_ONCE, groups.length) * MEASURES);
+  for (let from = 0; from < groups.length; from += AT_ONCE) {
+    const n = Math.min(AT_ONCE, groups.length - from);
+    for (let k = 0; k < n; k++) {
+      const ids = groups[from + k];
+      measures.set(crop(p, ids, pen, size, p.middles[p.list[ids[0] - 1].line], pictures, k * CELLS), k * MEASURES);
+    }
+    out.set(reader.read(pictures.subarray(0, n * CELLS), measures.subarray(0, n * MEASURES), n), from * reader.answers);
+    if (from) beat();
+  }
+  return out;
 };
+/** A multiple of what goes through the network together. */
+const AT_ONCE = 256;
 
 /** What the reader thinks of every run of neighbouring pieces. `slot` says which row belongs to the run of m pieces from piece i. */
 export type Guesses = { slot: Int32Array; chance: Float32Array; answers: number; count: number };
-export function guess(p: Pieces, reader: Reader, pen: number, size: number): Guesses {
+export function guess(p: Pieces, reader: Reader, pen: number, size: number, beat?: () => void): Guesses {
   const n = p.list.length, slot = new Int32Array(n * MOST).fill(-1), runs: number[][] = [];
   for (let i = 0; i < n; i++) {
     let left = Infinity, right = -Infinity;
@@ -101,7 +112,7 @@ export function guess(p: Pieces, reader: Reader, pen: number, size: number): Gue
       runs.push(Array.from({ length: g }, (_, k) => i + 1 + k));
     }
   }
-  return { slot, chance: lookWith(p, reader, pen, size)(runs), answers: reader.answers, count: runs.length };
+  return { slot, chance: lookWith(p, reader, pen, size, beat)(runs), answers: reader.answers, count: runs.length };
 }
 
 type Bounds = { x0: number; y0: number; x1: number; y1: number };
@@ -342,9 +353,12 @@ export const oneReads = (a: Alignment) => readsOf(a).some((r) => r.n >= ROW.lett
 export function fitOf(p: Pieces, a: Alignment): number {
   let all = 0, good = 0;
   for (const q of p.list) all += q.size;
-  for (const m of a.matches) for (const i of m.pieces) good += p.list[i - 1].size * Math.min(1, m.chance * 1.5) * (0.4 + 0.6 * m.place);
+  for (const m of a.matches) for (const i of m.pieces) good += p.list[i - 1].size * looks(m);
   return good / Math.max(1, all);
 }
+const looks = (m: Match) => Math.min(1, m.chance * 1.5) * (0.4 + 0.6 * m.place);
+/** How much of the text was found and looks right, 0 to 1. */
+export const foundOf = (a: Alignment, text: Text): number => a.matches.reduce((sum, m) => sum + looks(m), 0) / Math.max(1, text.chars.length);
 
 export const boxOf = (p: Pieces, ids: readonly number[]): Bounds => ids.reduce<Bounds>((b, i) => {
   const q = p.list[i - 1];

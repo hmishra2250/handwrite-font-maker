@@ -43,6 +43,14 @@ describe("names", () => {
     expect(next).toMatch(/ 2$/);
   });
 
+  it("gives two fonts that a computer would take for the same one different names", () => {
+    for (const [wanted, taken] of [["My Font", "MyFont"], ["my font", "My Font"], ["My Font", "My  Font"]]) {
+      const next = freeName(wanted, [taken]);
+      expect(fontNames({ family: next, style: "Regular" }).postScript.toLowerCase(), `${wanted} / ${taken}`).not.toBe(fontNames({ family: taken, style: "Regular" }).postScript.toLowerCase());
+    }
+    expect(freeName("My Font", ["Another"])).toBe("My Font");
+  });
+
   it("makes any name safe, and no longer than Windows can show", () => {
     expect(familyName("The Extraordinarily Long Handwriting Of Somebody")).toBe("The Extraordinarily Long");
     expect(familyName("  .Mum's  🙂 <b>notes</b>/\\ ")).toBe("Mum's b notes b");

@@ -2,19 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Needs } from "@/components/make/Needs";
 import { OnPhone } from "@/components/make/OnPhone";
 import { PhotoButton, useDrop } from "@/components/make/PhotoInput";
 import { saveFile } from "@/components/make/save";
 import { customChars, drawLabel, layoutSheet, PAPER, sheetPdf, sheetSvg, type Paper, type SheetSet } from "@/lib/sheet";
 import { plural } from "@/lib/studio/cells";
 import { readFile } from "@/lib/studio/reading";
+import { openWork } from "@/lib/studio/store";
 
 const SETS: [set: SheetSet, name: string, says: string][] = [
   ["basic", "English", "a to z twice, A to Z, numbers and every sign on a keyboard"],
   ["western", "English and accents", "a second page with accented letters, quotes and currency signs"],
   ["custom", "My own characters", "type them below"],
 ];
-const MORE: [name: string, chars: string][] = [["Greek", "ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρσςτυφχψωάέήίόύώϊϋ"], ["Russian", "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя"], ["Maths", "±×÷≠≈≤≥∞√∑∏∫∂∆πµΩ∈∉∪∩→←↑↓"]];
+const MORE: [name: string, chars: string][] = [["Greek", "0123456789.,!?-:;()\"'@ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩΆΈΉΊΌΎΏαβγδεζηθικλμνξοπρσςτυφχψωάέήίόύώϊϋ"], ["Russian", "0123456789.,!?-:;()\"'@АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя"], ["Maths", "±×÷≠≈≤≥∞√∑∏∫∂∆πµΩ∈∉∪∩→←↑↓"]];
 /** Countries that print on US Letter. */
 const LETTER = /-(US|CA|MX|PH|CO|CL|VE|GT|CR|PA|DO|SV|NI|PR)\b/i;
 const never = () => () => {};
@@ -26,7 +28,7 @@ export function Sheet() {
   const pages = useMemo(() => layoutSheet(set, own), [set, own]);
   // The rarer labels are drawn with the fonts of this device, which only exists in the browser.
   const pictures = useMemo(() => (browser ? pages.map((p) => `data:image/svg+xml,${encodeURIComponent(sheetSvg(p, paper, drawLabel))}`) : pages.map(() => "")), [pages, paper, browser]);
-  const read = (f: File) => (void readFile(f), router.push("/make/")), over = useDrop(read), name = `handwriting-template-${set === "custom" ? "my-characters" : set === "western" ? "with-accents" : "english"}-${paper}`;
+  const read = (f: File) => (openWork(null), void readFile(f), router.push("/make/")), over = useDrop(read), name = `handwriting-template-${set === "custom" ? "my-characters" : set === "western" ? "with-accents" : "english"}-${paper}`;
   useEffect(() => router.prefetch("/make/"), [router]);
   const some = pages.length > 0;
   return (
@@ -53,14 +55,16 @@ export function Sheet() {
                 {MORE.map(([title, chars]) => <button key={title} className="link" onClick={() => setTyped((t) => customChars(t + chars).join(""))}>Add {title}</button>)}
                 <button className="link" onClick={() => setTyped("")}>Clear</button>
               </p>
+              <p className="mt-1 text-soft">Your font will have only what is on your sheet. To type English words too, photograph a page of the English sheet or the six lines afterwards.</p>
             </div>
           )}
           <fieldset className="mt-3 flex flex-wrap items-baseline gap-x-6">
             <legend className="float-left mr-6">Paper</legend>
             {(["a4", "letter"] as const).map((p) => <label key={p} className="flex cursor-pointer items-baseline gap-2 py-1.5"><input type="radio" name="paper" checked={paper === p} onChange={() => setChosen(p)} className="size-5 translate-y-0.5 accent-ink" />{p === "a4" ? "A4" : "US Letter"}</label>)}
           </fieldset>
-          <button className="button mt-4 w-full sm:w-auto" disabled={!some} onClick={() => saveFile(sheetPdf(pages, paper, drawLabel) as BlobPart, `${name}.pdf`, "application/pdf")}>Download the sheet as PDF</button>
-          <p className="mt-3">To write on a tablet, open the PDF in your drawing or notes app. For apps that want a picture, take the <button className="link min-h-0" disabled={!some} onClick={() => pages.forEach((p, i) => saveFile(sheetSvg(p, paper, drawLabel), `${name}${pages.length > 1 ? `-${i + 1}` : ""}.svg`, "image/svg+xml"))}>SVG</button>.</p>
+          <div className="mt-4"><Needs /></div>
+          <button className="button w-full sm:w-auto" disabled={!some} onClick={() => saveFile(sheetPdf(pages, paper, drawLabel) as BlobPart, `${name}.pdf`, "application/pdf")}>Download the sheet as PDF</button>
+          <p className="mt-3">To write on a tablet, open the PDF in your drawing or notes app. For apps that want a picture, take the SVG{pages.length > 1 && " of each page"}: {/* One file for each tap, because Safari saves only the last of several. */}{pages.map((p, i) => <span key={i}>{i > 0 && ", "}<button className="link min-h-0" onClick={() => saveFile(sheetSvg(p, paper, drawLabel), `${name}${pages.length > 1 ? `-${i + 1}` : ""}.svg`, "image/svg+xml")}>{pages.length > 1 ? `page ${i + 1}` : "SVG"}</button></span>)}.</p>
         </li>
         <li className="mt-10">
           <h2 className="text-lead font-bold">2. Write one character in each box</h2>
@@ -68,7 +72,7 @@ export function Sheet() {
         </li>
         <li className="mt-10">
           <h2 className="text-lead font-bold">3. Take a photo of the sheet</h2>
-          <p className="mt-2">All four round marks must be in the picture. It may be tilted, curled or in shadow. A scan or a page exported from your tablet works too{pages.length > 1 ? ". Start with one page and add the next one afterwards" : ""}.</p>
+          <p className="mt-2">All four round marks must be in the picture. It may be tilted, curled or partly in shadow, but it needs good light. A scan or a page exported from your tablet works too.{pages.length > 1 && " A PDF may hold all pages. With photos, start with page 1. When your font is open, choose Add another photo at the end of the Letters tab for page 2."}</p>
           <PhotoButton onFile={read} className="mt-4 w-full sm:w-auto">Take or choose a photo</PhotoButton>
           <p className="mt-3 text-small text-soft">The photo is read on your device and is not sent anywhere.</p>
           <OnPhone className="mt-5" />

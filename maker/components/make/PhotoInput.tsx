@@ -12,14 +12,23 @@ const kindsHere = () => {
 /** Phones do not know the ending of our own files and would not let anyone choose one, so there every file can be chosen. */
 export const useOurFiles = () => useSyncExternalStore(never, () => (/iphone|android/.test(systemHere()) ? undefined : ".handwriting"), () => ".handwriting");
 
-type Props = { onFile: (f: File) => void; children: React.ReactNode; quiet?: boolean; className?: string; /** Opens the camera straight away. */ camera?: boolean; /** Looks like a link. */ link?: boolean; accept?: string };
+type Props = { onFile: (f: File) => void; children: React.ReactNode; quiet?: boolean; className?: string; /** Opens the camera straight away. */ camera?: boolean; /** Looks like a link. */ link?: boolean; accept?: string; disabled?: boolean };
 /** A button for a photo. A computer opens its file picker; a phone asks for camera or photos, unless `camera` or `accept` say which. */
-export function PhotoButton({ onFile, children, quiet = false, className = "", camera = false, link = false, accept }: Props) {
-  const kinds = useSyncExternalStore(never, kindsHere, () => COMPUTER);
+export function PhotoButton({ onFile, children, quiet = false, className = "", camera = false, link = false, accept, disabled = false }: Props) {
+  const kinds = useSyncExternalStore(never, kindsHere, () => COMPUTER), input = useRef<HTMLInputElement>(null), latest = useRef(onFile);
+  useEffect(() => {
+    latest.current = onFile;
+  });
+  useEffect(() => {
+    // On a slow line someone can choose a photo before the program of the page runs. It is still in the box then.
+    const el = input.current!, early = el.files?.[0];
+    el.value = "";
+    if (early) latest.current(early);
+  }, []);
   return (
-    <label className={`${link ? "link inline-flex items-center" : `button ${quiet ? "button-quiet" : ""}`} cursor-pointer focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-ink ${className}`}>
+    <label className={`${link ? "link inline-flex items-center" : `button ${quiet ? "button-quiet" : ""}`} relative cursor-pointer focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-ink ${disabled ? "opacity-50" : ""} ${className}`}>
       <input
-        type="file" accept={accept ?? (camera ? "image/*" : kinds)} capture={camera ? "environment" : undefined} className="sr-only"
+        ref={input} disabled={disabled} type="file" accept={accept ?? (camera ? "image/*" : kinds)} capture={camera ? "environment" : undefined} className="sr-only"
         onChange={(e) => {
           const f = e.target.files?.[0];
           // Choosing the same file again must work too.

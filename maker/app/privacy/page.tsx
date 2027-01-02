@@ -1,7 +1,8 @@
 import { CARDS, PHOTO, REMEMBER } from "@/lib/cards/options";
 import { TextPage } from "@/components/site/Guide";
 import Link from "@/components/site/Link";
-import { CODE, pageMeta } from "@/lib/site";
+import { day, PRIVACY } from "@/lib/guides";
+import { CODE, MAKER, pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta(
   "/privacy/", "Is it safe? Your handwriting stays on your device",
@@ -41,8 +42,8 @@ export default function Page() {
       </>}
       <p>If you upload a download to another service, that service receives the file you choose. A font lets other people type in your handwriting. Share it only with people you trust.</p>
       <h2>How long it stays</h2>
-      <p>Your fonts stay until you delete them, with a few exceptions. Safari may clear them if you use it for seven days without coming back to this website. Any browser may clear them when the device runs out of space, and private windows forget everything when you close them.</p>
-      <p>Choose <strong>Save a backup</strong> before switching browsers or clearing site data. Keep the .handwriting file private. It contains your editable font, original pages and paper text. To restore it, choose <strong>Open saved fonts</strong> and then <strong>Open a backup</strong>.</p>
+      <p>Your fonts stay until you delete them, with a few exceptions. Safari may clear them if you use it for seven days without coming back to this website. Fonts also belong to this web address: under another address the list is empty. Any browser may clear them when the device runs out of space, and private windows forget everything when you close them.</p>
+      <p>Choose <strong>Save a backup</strong> before switching browsers or clearing site data. Keep the .handwriting file private. It contains your font, a picture of the ink on your page (or of your printed sheet) and the text you typed. To restore it, choose <strong>Open saved fonts</strong> and then <strong>Open a backup</strong>.</p>
 
       <h2>How to delete it</h2>
       <ol>
@@ -54,12 +55,13 @@ export default function Page() {
 
       <h2>What the hosting company sees</h2>
       <p>The website itself comes from the servers of Vercel, a hosting company. As with any website, your browser has to ask for the pages. With each request Vercel receives your IP address, the address of the page, the time, and the name of your browser. From the IP address it works out your country and city. Vercel describes this in its <a href="https://vercel.com/legal/privacy-notice">privacy notice</a>.</p>
-      <p>The people who run this project can see recent requests in Vercel’s log for a short time. Your handwriting is never part of a request.</p>
+      <p>{MAKER.name} in India runs this website alone and can see recent requests in Vercel’s log for a short time. They are only there to find faults and misuse. Your handwriting is never part of a request.</p>
+      <p>For a private question, or if your handwriting is shown here and you want it removed, write through <a href={MAKER.url}>{MAKER.url.replace(/^https:\/\/(www\.)?|\/$/g, "")}</a>.</p>
 
       <h2>GitHub</h2>
       <p>The source code and the list of known problems are on GitHub. If you report a problem there, your report is public. Leave out photos that show anything private.</p>
 
-      <p className="text-soft">Last changed on 26 December 2026.</p>
+      <p className="text-soft">Last changed on {day(PRIVACY)}.</p>
     </TextPage>
   );
 }

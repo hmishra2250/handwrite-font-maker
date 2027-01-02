@@ -74,6 +74,8 @@ export type Settings = {
   /** Use suggested letters for characters the person has not written. */
   fill: boolean;
 };
+/** How far the sliders go. */
+export const RANGES = { weight: [-1, 1], neat: [0, 1], spacing: [-60, 120], wordSpace: [0.5, 2], slant: [-15, 15] } as const;
 export const DEFAULTS: Settings = { weight: 0, neat: 0.5, spacing: 0, wordSpace: 1, slant: 0, vary: true, fill: true };
 
 export type Project = {

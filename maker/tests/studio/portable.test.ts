@@ -26,7 +26,7 @@ describe("portable font downloads", () => {
   });
   it("exports the requested current handwriting as a TTF", async () => {
     await savePortableFont();
-    expect(state.ask).toHaveBeenCalledWith("font", { project: state.project, format: "ttf" });
+    expect(state.ask).toHaveBeenCalledWith("font", { project: state.project, format: "ttf", whole: true });
     expect(state.save).toHaveBeenCalledWith(new Uint8Array([0, 1, 2]), "My hand.ttf", "font/ttf");
   });
   it("does not request a download before the current whole font is ready", async () => {

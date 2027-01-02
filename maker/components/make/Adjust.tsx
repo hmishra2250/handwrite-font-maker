@@ -1,16 +1,16 @@
 "use client";
 
 import { adjust, useStudio } from "@/lib/studio/store";
-import { DEFAULTS, type Settings } from "@/lib/types";
+import { DEFAULTS, RANGES, type Settings } from "@/lib/types";
 import { Slider } from "./Slider";
 
-type Dial = { key: "weight" | "neat" | "spacing" | "wordSpace" | "slant"; name: string; from: string; to: string; min: number; max: number; step: number; says: (v: number) => string };
+type Dial = { key: "weight" | "neat" | "spacing" | "wordSpace" | "slant"; name: string; from: string; to: string; step: number; says: (v: number) => string };
 const DIALS: Dial[] = [
-  { key: "weight", name: "Thickness", from: "Thin", to: "Thick", min: -1, max: 1, step: 0.05, says: (v) => (v ? `${Math.round(Math.abs(v) * 100)} % ${v < 0 ? "thinner" : "thicker"}` : "As written") },
-  { key: "neat", name: "Neatness", from: "As written", to: "Very neat", min: 0, max: 1, step: 0.05, says: (v) => `${Math.round(v * 100)} %` },
-  { key: "spacing", name: "Space between letters", from: "Tight", to: "Wide", min: -60, max: 120, step: 2, says: (v) => (v ? `${v > 0 ? "+" : "−"}${Math.abs(v)}` : "As written") },
-  { key: "wordSpace", name: "Space between words", from: "Small", to: "Large", min: 0.5, max: 2, step: 0.05, says: (v) => (v === 1 ? "As written" : `${Math.round(v * 100)} %`) },
-  { key: "slant", name: "Lean", from: "Left", to: "Right", min: -15, max: 15, step: 1, says: (v) => (v ? `${Math.abs(v)}° to the ${v < 0 ? "left" : "right"}` : "As written") },
+  { key: "weight", name: "Thickness", from: "Thin", to: "Thick", step: 0.05, says: (v) => (v ? `${Math.round(Math.abs(v) * 100)} % ${v < 0 ? "thinner" : "thicker"}` : "As written") },
+  { key: "neat", name: "Neatness", from: "As written", to: "Very neat", step: 0.05, says: (v) => `${Math.round(v * 100)} %` },
+  { key: "spacing", name: "Space between letters", from: "Tight", to: "Wide", step: 2, says: (v) => (v ? `${v > 0 ? "+" : "−"}${Math.abs(v)}` : "As written") },
+  { key: "wordSpace", name: "Space between words", from: "Small", to: "Large", step: 0.05, says: (v) => (v === 1 ? "As written" : `${Math.round(v * 100)} %`) },
+  { key: "slant", name: "Lean", from: "Left", to: "Right", step: 1, says: (v) => (v ? `${Math.abs(v)}° to the ${v < 0 ? "left" : "right"}` : "As written") },
 ];
 
 export function Adjust() {
@@ -23,7 +23,7 @@ export function Adjust() {
             <label htmlFor={d.key} className="font-bold">{d.name}</label>
             <span className="text-soft">{d.says(settings[d.key])}</span>
           </div>
-          <Slider id={d.key} min={d.min} max={d.max} step={d.step} value={settings[d.key]} says={d.says(settings[d.key])} onChange={(v) => adjust({ [d.key]: v })} />
+          <Slider id={d.key} min={RANGES[d.key][0]} max={RANGES[d.key][1]} step={d.step} value={settings[d.key]} says={d.says(settings[d.key])} onChange={(v) => adjust({ [d.key]: v })} />
           <div className="-mt-1 flex justify-between text-small text-soft" aria-hidden="true"><span>{d.from}</span><span>{d.to}</span></div>
         </div>
       ))}

@@ -5,7 +5,9 @@ import type { Lines } from "./neat";
 /** How far the ink stands back from the left and the right end of a box, in bands from low to high. */
 export type Sides = { left: Float64Array; right: Float64Array };
 
-const BAND = 20, LOW = -420, BANDS = 80, FAR = 1e5;
+const BAND = 20, LOW = -800, BANDS = 99, FAR = 1e5;
+/** The even look of a line is judged from this band up. Tails hang below it: they may pass under a neighbour. */
+const FOOT = 35;
 
 /** The sides of some ink, leaned over first, in a box that starts at `x` and is `w` wide. Ink outside the box gives negative numbers. */
 export function sidesOf(ink: Ink, lean: number, x: number, w: number): Sides {
@@ -36,14 +38,18 @@ export function widen(side: Float64Array, r = REACH): Float64Array {
   return out;
 }
 
+/** A side as the eye follows it along the line: widened, and without the tails. */
+export const standing = (side: Float64Array): Float64Array => widen(side.map((v, b) => (b < FOOT ? FAR : v)));
+
 /**
  * The gap between two boxes at which their ink comes no nearer than `apart` in any direction. `bubble` is the right side
- * of the first, widened by `apart`; `left` is the left side of the second.
+ * of the first, widened by `apart`; `left` is the left side of the second. Minus infinity when they pass each other freely.
+ * `part`: only what stands on the line, or only the tails below it.
  */
-export function closest(bubble: Float64Array, left: Float64Array, apart: number): number {
+export function closest(bubble: Float64Array, left: Float64Array, apart: number, part?: "standing" | "tails"): number {
   let room = FAR;
-  for (let b = 0; b < BANDS; b++) { const white = bubble[b] + left[b]; if (white < room) room = white; }
-  return apart - room;
+  for (let b = part === "standing" ? FOOT : 0, end = part === "tails" ? FOOT : BANDS; b < end; b++) { const white = bubble[b] + left[b]; if (white < room) room = white; }
+  return room > FAR / 2 ? -Infinity : apart - room;
 }
 
 /**
@@ -53,16 +59,27 @@ export function closest(bubble: Float64Array, left: Float64Array, apart: number)
  */
 const REACH = 220, SHORT = 1.1, SNUG = 20, TUCK = 0.65;
 
-/** Finds the gap between two boxes at which letters look as far apart as two straight stems `even` apart. Takes widened sides. */
+const insets = new WeakMap<Float64Array, number>();
+/** How far what stands on the line begins inside the box. */
+function inset(side: Float64Array): number {
+  let least = insets.get(side);
+  if (least === undefined) {
+    least = Math.min(...side.subarray(FOOT));
+    insets.set(side, (least = least < FAR ? least : 0));
+  }
+  return least;
+}
+
+/** Finds the gap between two boxes at which letters look as far apart as two straight stems `even` apart. Takes sides from `standing`. */
 export function gapFinder(lines: Lines, even: number): (right: Float64Array, left: Float64Array) => number {
-  const stem = widen(Float64Array.from({ length: BANDS }, (_, b) => { const y = LOW + (b + 0.5) * BAND; return y > lines.base && y < lines.x ? 0 : FAR; }));
+  const stem = standing(Float64Array.from({ length: BANDS }, (_, b) => { const y = LOW + (b + 0.5) * BAND; return y > lines.base && y < lines.x ? 0 : FAR; }));
   let bands = 0;
   /** How much further apart the letters should go when they are `g` apart, with `goal` as the wanted sum for each number of bands. */
   const step = (right: Float64Array, left: Float64Array, g: number, goal: Float64Array | null) => {
     let sum = 0, steep = 0;
     bands = 0;
     // The widened sides change slowly, so every second band is enough.
-    for (let b = 0; b < BANDS; b += 2) {
+    for (let b = FOOT; b < BANDS; b += 2) {
       const white = right[b] + left[b];
       if (white >= FAR) continue;
       const d = 1 / Math.max(6, g + white);
@@ -80,6 +97,8 @@ export function gapFinder(lines: Lines, even: number): (right: Float64Array, lef
       if (!bands) return even;
       g = clamp(g + clamp(by, -200, 200), -500, 500);
     }
-    return g < SNUG ? SNUG + (g - SNUG) * TUCK : g;
+    // Measured between what stands on the line: a tail that reaches far to the left is no reason to keep the letter away.
+    const off = inset(right) + inset(left), snug = g + off;
+    return snug < SNUG ? SNUG + (snug - SNUG) * TUCK - off : g;
   };
 }

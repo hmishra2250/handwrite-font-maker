@@ -13,7 +13,7 @@ export default function Page() {
     <TextPage title={TITLE} lead="Somebody’s handwriting is on a letter, a card or a recipe, and they cannot fill in a sheet for you any more. One page they wrote can be enough. You type what it says, and the app finds the letters.">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(DATA).replace(/</g, "\\u003c") }} />
       <Picture soon src="/tests/letter-w0080.webp" size={[1100, 447]} alt="Lines of slanted, joined-up handwriting on white paper. They begin: Our London business is good, but Vienna and Berlin are quiet.">The start of a page that was scanned for a research collection. The app had never seen this person’s writing.</Picture>
-      <Picture soon src="/tests/words-w0080.webp" size={[1100, 426]} alt="In the same handwriting: Dear Anna, the jam was lovely, thank you! We’ll visit on Sunday, July 14, and bring a box of quinces. Love, Kim">New words in the font made from that page. Nothing was mended by hand. The page had no exclamation mark, so the app made one up.</Picture>
+      <Picture soon src="/tests/words-w0080.webp" size={[1100, 412]} alt="In the same handwriting: Dear Anna, the jam was lovely, thank you! We’ll visit on Sunday, July 14, and bring a box of quinces. Love, Kim">New words in the font made from that page. Nothing was mended by hand. The page had no exclamation mark, so the app made one up.</Picture>
       <p className="mt-8!"><Link href="/make/" className="button">Make a font</Link></p>
 
       <h2>How to do it</h2>
@@ -29,17 +29,17 @@ export default function Page() {
       <h2>What works, and what does not</h2>
       <p>We tried nine scanned pages by nine people whose writing the app had not learned from. All had the same text, and we mended nothing.</p>
       <Table heads={["Characters right", "Wrong", "Not found"]} says="Results on nine letters" rows={[
-        ["Mostly separate letters, six people", "381 of 388", 3, 4],
-        ["Joined up, the page above", "63 of 64", 1, 0],
-        ["Joined up, second person", "54 of 65", 8, 3],
-        ["Joined up, third person", "43 of 65", 17, 5],
+        ["Mostly separate letters, six people", "378 of 388", 6, 4],
+        ["Joined up, the page above", "61 of 64", 3, 0],
+        ["Joined up, second person", "53 of 65", 10, 2],
+        ["Joined up, third person", "53 of 65", 11, 1],
       ]} />
       <Picture src="/tests/letter-w0130.webp" size={[1100, 306]} alt="Four lines of small, flowing, joined-up handwriting.">The third person’s page, the hardest of the nine.</Picture>
-      <Picture src="/tests/words-w0130.webp" size={[1100, 377]} alt="The same greeting to Anna in the third person’s font. Several letters are wrong: an m looks like vam, a v like e.">The font from it, before any mending. The m has a piece of its neighbour, and the v is an e. The app asked about all but one of the 17 wrong letters.</Picture>
+      <Picture src="/tests/words-w0130.webp" size={[1100, 399]} alt="The same greeting to Anna in the third person’s font. An a sticks to every n, so that Anna looks like Aanana.">The font from it, before any mending. The n and the m each have a neighbour stuck to them. The app asked about all 11 wrong letters.</Picture>
       <ul>
         <li><strong>Separate letters</strong>, even untidy ones, usually work the first time.</li>
         <li><strong>Joined-up writing</strong> is a matter of luck. Expect to mend some letters. The font does not join them again.</li>
-        <li><strong>Old paper is untested.</strong> Our nine pages are clean scans on white paper. Faded ink, stains and yellow paper make it harder, and we don’t know yet by how much.</li>
+        <li><strong>Old letters are harder.</strong> The nine pages above are clean scans on white paper. On 57 pages from archives, many joined up or in open books, the app found a place for about 71 % of the characters. We have not checked how many of those are right. Yellowed or pale paper alone made little difference when we aged nine pages by computer, until the ink was nearly gone.</li>
       </ul>
       <p>All counts are in the <Link href="/accuracy/">test results</Link>.</p>
 
