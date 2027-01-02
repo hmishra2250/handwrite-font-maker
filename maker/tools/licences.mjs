@@ -4,7 +4,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 /** The packages that end up in the finished site, with what they bring along themselves. */
 export const SHIPPED = ["next", "react", "react-dom", "scheduler", "@swc/helpers", "perfect-freehand", "clipper2-ts", "pdf-lib", "@pdf-lib/standard-fonts", "@pdf-lib/upng", "pako", "tslib"];
-const folder = (name) => [`node_modules/${name}`, `node_modules/pdf-lib/node_modules/${name}`].find(existsSync);
+// Where npm has put two versions of a package, pdf-lib uses the one in its own folder.
+const folder = (name) => [`node_modules/pdf-lib/node_modules/${name}`, `node_modules/${name}`].find(existsSync);
 
 export function licences() {
   return ["The code below is part of this website. Each part keeps its own licence.\nThe website's own code is at https://github.com/hmishra2250/handwrite-font-maker, under the MIT licence.\n", ...SHIPPED.map((name) => {
